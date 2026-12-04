@@ -371,38 +371,82 @@
       a: 1, why: "公路 0.150、鐵路 0.014 kg CO₂e/tkm。1,000 tkm × 0.150 ＝ 150 kg，比 5,000 tkm 的貨列（約 70 kg）還多。距離短不代表排得少。" },
     { q: "如果只報告「車跑起來排了多少」，會發生什麼事？",
       opts: ["剛好就是 14083 要的總排放", "會少算燃料進油箱前的能源供應排放（案例 A 約 47%）", "會多算一倍", "差不到 1%，可以忽略"],
-      a: 1, why: "14083 的總排放＝營運排放＋能源供應排放。柴油在開採、煉製、運輸的過程就已經排過一次碳。" }
+      a: 1, why: "14083 的總排放＝營運排放＋能源供應排放。柴油在開採、煉製、運輸的過程就已經排過一次碳。" },
+    { q: "ISO 14064-1:2018 把組織的溫室氣體排放分成幾個類別？",
+      opts: ["3 個範疇", "6 個類別", "15 個類別", "2 個：直接與間接"],
+      a: 1, why: "類別 1 直接排放、類別 2 輸入能源、類別 3 運輸、類別 4 組織使用的產品、類別 5 使用組織的產品、類別 6 其他。常聽到的「範疇一、二、三」是 GHG Protocol 的分法。" },
+    { q: "車廠向供應商採購的零件，生產時的排放在 ISO 14064-1 屬於哪一類？",
+      opts: ["類別 1：直接排放", "類別 2：輸入能源的間接排放", "類別 3：運輸造成的間接排放", "類別 4：組織使用之產品的間接排放"],
+      a: 3, why: "買進來的原料、零件屬於「組織使用之產品的間接排放」，也就是類別 4。" },
+    { q: "零件由委外的貨運業者送進組裝廠，這段運輸排放屬於哪一類？",
+      opts: ["類別 1：直接排放", "類別 3：運輸造成的間接排放", "類別 5：使用組織產品的間接排放", "不用算"],
+      a: 1, why: "委外運輸屬類別 3；如果是公司自有車隊，燃料燃燒屬類別 1 直接排放。這段要怎麼算，可以用 ISO 14083。" },
+    { q: "ISO 14083 裡的 TCE（運輸鏈要素）指的是什麼？",
+      opts: ["一種碳權交易單位", "運輸鏈中由同一運具運送、或在同一轉運中心處理的一段", "運輸業者的環保認證", "一種卡車的排放係數"],
+      a: 1, why: "把運輸鏈拆成一段一段的 TCE，每段各自收活動資料、算排放，最後加總成整條鏈的排放。" },
+    { q: "10 公噸的貨物運送 50 公里，運輸活動量是多少？",
+      opts: ["60 tkm", "5 tkm", "500 tkm", "0.2 tkm"],
+      a: 2, why: "運輸活動量＝貨物質量 × 距離＝10 t × 50 km＝500 tkm。案例 A 的第一段公路就是這樣算的。" },
+    { q: "某段公路的排放強度是 0.150 kg CO₂e/tkm，運輸活動量 1,000 tkm，這段排放多少？",
+      opts: ["0.15 kg CO₂e", "15 kg CO₂e", "150 kg CO₂e", "1,500 kg CO₂e"],
+      a: 2, why: "排放＝運輸活動量 × 排放強度＝1,000 × 0.150＝150 kg CO₂e，就是案例 A 最後一段公路。" },
+    { q: "案例 A 把主線貨列換成全程卡車，整條運輸鏈的排放大約變成幾倍？",
+      opts: ["差不多", "約 1.5 倍", "約 3 倍", "約 10 倍"],
+      a: 2, why: "318.3 → 975.0 kg CO₂e，約 3 倍。公路的排放強度約是鐵路的 10 倍，但前後段公路與轉運沒變，所以整條鏈是 3 倍左右。" },
+    { q: "如果所有上游運輸都用「重量 × 距離 × 一個貨車係數」估算，最大的問題是什麼？",
+      opts: ["算起來太慢", "海運、鐵路也被當成卡車，改走低碳運具的效果看不出來", "會漏算貨物重量", "沒有問題，結果一樣"],
+      a: 1, why: "單一係數反映不了不同運具的排放強度差異。供應商改走鐵路或海運，數字也不會變；各家的結果也無法公平比較。" },
+    { q: "CO₂e（二氧化碳當量）是怎麼來的？",
+      opts: ["只算二氧化碳，其他氣體忽略", "用全球暖化潛勢（GWP）把甲烷、氧化亞氮等換算成同一單位再加總", "把各種氣體的重量直接相加", "用排放的體積換算"],
+      a: 1, why: "不同氣體的暖化效果不同，先乘上各自的 GWP 換成二氧化碳當量，才能相加比較。" },
+    { q: "換算 CO₂e 用的 GWP，ISO 14064-1 要求採用哪一版？",
+      opts: ["哪一版都可以", "IPCC 最新評估報告的 100 年 GWP（目前為 AR6）", "IPCC 第二次評估報告", "20 年的 GWP"],
+      a: 1, why: "要用 IPCC 最新的 100 年 GWP。同一份盤查混用不同版本，數字就不能放在一起比較。" },
+    { q: "同一班列車同時載了三批重量不同的貨，排放要怎麼分給各批貨？",
+      opts: ["三批平分", "依各批貨的實際質量分配", "全部算給最重的那批", "不用分"],
+      a: 1, why: "依指南對 14083 的說明，分配要以實際質量為基礎。平均分配會高估輕的貨、低估重的貨。可以到「術語翻譯區」的分配互動試試看。" },
+    { q: "ISO 14067 處理的是什麼？",
+      opts: ["組織的溫室氣體盤查", "產品碳足跡", "運輸鏈排放", "溫室氣體聲明的查證"],
+      a: 1, why: "14067 算的是一個產品從原料到廢棄的碳足跡；組織盤查是 14064-1，運輸鏈是 14083，查證是 14064-3。" }
   ];
+  var ROUND = 8;
+  function pickRound() {
+    var idx = QUIZ.map(function (_, i) { return i; });
+    for (var i = idx.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+    }
+    return idx.slice(0, Math.min(ROUND, QUIZ.length)).sort(function (x, y) { return x - y; });
+  }
   var quizRoot = document.getElementById("quiz");
   if (quizRoot) {
-    var quizDone = 0, quizScore = 0;
+    var quizDone = 0, quizScore = 0, cur = [], scoreEl = null;
     quizRoot.classList.add("quiz-mc");
-    quizRoot.innerHTML = QUIZ.map(function (it, i) {
-      return '<li class="mc" data-i="' + i + '"><p class="mc-q"><b>Q' + (i + 1) + '</b>' + esc(it.q) + '</p>' +
-        '<div class="mc-opts" role="group" aria-label="第 ' + (i + 1) + ' 題選項">' +
-        it.opts.map(function (o, k) {
-          return '<button type="button" class="mc-opt" data-k="' + k + '"><span class="mc-key">' + "ABCD"[k] + '</span>' + esc(o) + '</button>';
-        }).join("") + '</div><div class="mc-fb" aria-live="polite"></div></li>';
-    }).join("") + '<li class="mc-score" id="mcScore" aria-live="polite"></li>';
-    var scoreEl = document.getElementById("mcScore");
+    function renderRound() {
+      cur = pickRound(); quizDone = 0; quizScore = 0;
+      quizRoot.innerHTML = cur.map(function (qi, i) {
+        var it = QUIZ[qi];
+        return '<li class="mc" data-i="' + qi + '"><p class="mc-q"><b>Q' + (i + 1) + '</b>' + esc(it.q) + '</p>' +
+          '<div class="mc-opts" role="group" aria-label="第 ' + (i + 1) + ' 題選項">' +
+          it.opts.map(function (o, k) {
+            return '<button type="button" class="mc-opt" data-k="' + k + '"><span class="mc-key">' + "ABCD"[k] + '</span>' + esc(o) + '</button>';
+          }).join("") + '</div><div class="mc-fb" aria-live="polite"></div></li>';
+      }).join("") + '<li class="mc-score" id="mcScore" aria-live="polite"></li>';
+      scoreEl = document.getElementById("mcScore");
+      renderScore();
+    }
     function renderScore() {
-      if (quizDone < QUIZ.length) {
-        scoreEl.innerHTML = '<span class="mc-prog">已作答 ' + quizDone + ' / ' + QUIZ.length + ' 題</span>';
+      var n = cur.length;
+      if (quizDone < n) {
+        scoreEl.innerHTML = '<span class="mc-prog">已作答 ' + quizDone + ' / ' + n + ' 題（題庫共 ' + QUIZ.length + ' 題，每次隨機抽 ' + n + ' 題）</span>';
         return;
       }
-      var msg = quizScore === QUIZ.length ? "全對！你已經可以跟別人解釋 14064-1 和 14083 的差別了。"
-        : quizScore >= 4 ? "很不錯！答錯的題目可以回到對應展區再看一次。"
+      var msg = quizScore === n ? "全對！你已經可以跟別人解釋 14064-1 和 14083 的差別了。"
+        : quizScore >= Math.ceil(n * 0.7) ? "很不錯！答錯的題目可以回到對應展區再看一次。"
         : "沒關係，回到參觀路線再走一次，答案都在展區裡。";
-      scoreEl.innerHTML = '<p class="mc-total"><b>' + quizScore + ' / ' + QUIZ.length + '</b> 題答對</p><p>' + msg +
-        '</p><button type="button" class="btn" id="mcRetry">重新作答</button>';
+      scoreEl.innerHTML = '<p class="mc-total"><b>' + quizScore + ' / ' + n + '</b> 題答對</p><p>' + msg +
+        '</p><button type="button" class="btn" id="mcRetry">換一組題目再試</button>';
       document.getElementById("mcRetry").addEventListener("click", function () {
-        quizDone = 0; quizScore = 0;
-        quizRoot.querySelectorAll(".mc").forEach(function (li) {
-          li.classList.remove("is-right", "is-wrong");
-          li.querySelector(".mc-fb").innerHTML = "";
-          li.querySelectorAll(".mc-opt").forEach(function (b) { b.disabled = false; b.classList.remove("is-pick", "is-ans"); });
-        });
-        renderScore();
+        renderRound();
         quizRoot.querySelector(".mc-opt").focus();
       });
     }
@@ -423,7 +467,7 @@
       quizDone++; if (ok) { quizScore++; }
       renderScore();
     });
-    renderScore();
+    renderRound();
   }
 
   /* ---------------------------------------------------------
