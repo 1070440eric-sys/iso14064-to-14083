@@ -518,6 +518,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
               ISO 14083 的引言說明，它與 14064 系列及 14067 是一致的；依 14083 算出的<strong>每噸公里排放強度</strong>，
               可以當作 14067 計算時的一次或二次資料。
               但 14083 只算運輸「營運」與能源供應，若要算完整生命週期（例如車輛製造、道路與鐵道等基礎設施），還得另外補上。
+              另外，14067 要求把<strong>飛機運輸</strong>造成的排放在報告裡單獨列出（iPAS 115 年第二次初級・第二科第 49 題考過）。
             </p>
             <p class="plate-eg">例：那瓶飲料「配送」階段的排放，可以用 14083 的方法算出來，再放進產品碳足跡裡。</p>
           </li>
@@ -891,7 +892,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             </thead>
             <tbody>
               <tr><th scope="row">公司自有／長期租佃的車輛燒油</th><td>組織擁有或控制排放源 → 直接排放</td><td>Scope 1</td></tr>
-              <tr><th scope="row">委託卡車公司、貨輪、貨機運送</th><td>排放發生在別人手上，但與組織活動相關 → 運輸相關間接排放</td><td>Scope 3（上游／下游運輸）</td></tr>
+              <tr><th scope="row">委託卡車公司、貨輪、貨機運送</th><td>排放發生在別人手上，但與組織活動相關 → 運輸相關間接排放</td><td>Scope 3 類別 4／類別 9（上游／下游運輸與配送）</td></tr>
               <tr><th scope="row">外購電力驅動的電動車隊、電力驅動的轉運站</th><td>外購能源的間接排放</td><td>Scope 2（或委外時屬 Scope 3）</td></tr>
             </tbody>
           </table>
@@ -899,6 +900,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <p class="caption">
           14064-1 用的是「直接／外購能源／運輸／產品使用⋯⋯」這類<strong>類別</strong>；Scope 1／2／3 是 GHG Protocol 的<strong>慣稱</strong>，
           兩套說法可以對照，但不是一一模一樣的名字。實務上怎麼歸類，要以組織自己設定的盤查邊界為準。
+          <strong>小心同名不同義：</strong>GHG Protocol 的「Scope 3 類別 4」是上游運輸與配送，14064-1 的「類別 4」卻是組織使用的產品。
         </p>
 </div>
 </details>
@@ -941,13 +943,38 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             <h3>坐車、出差的人</h3>
             <p>14083 不只管貨運，也涵蓋<strong>客運</strong>。公司要算員工出差、通勤的排放，同樣歸在 14064-1 的類別 3；
               一般人想比較「搭高鐵還是開車」，也需要用同一套方法算出來的數字。</p>
-            <p class="plate-eg">例：公司比較「出差搭高鐵」與「自己開車」的排放差多少。</p>
+            <p class="plate-eg">例：兩位同事一起搭捷運 15 公里，是 2 × 15 ＝ 30 人公里（pkm）；乘上捷運每人公里的排放強度，就是這段的排放。共乘的段落要乘上人數。展區 07 有一題 iPAS 的出差計算題。</p>
           </li>
         </ul>
         <p class="caption">
           法規時程依公開報導整理（金管會 IFRS 永續揭露準則接軌時程、歐盟 CSRD 簡化方案、CountEmissionsEU），整理時間為 2026 年 11 月；
           實際適用對象與年度，請以主管機關公告為準。本展只說明「為什麼需要這個數字」，不提供法遵建議。
         </p>
+        <details class="more tw-reg">
+          <summary>在台灣怎麼接？環境部的盤查與碳費，目前管不到委外運輸</summary>
+          <div class="more-body">
+            <p>
+              依環境部《溫室氣體排放量盤查登錄及查驗管理辦法》第 3 條，列管事業要盤查兩種排放：
+              燃燒（含車輛等移動燃燒）、製程與逸散的<strong>直接排放</strong>，以及外購電力或蒸汽的<strong>能源間接排放</strong>，
+              大致就是 14064-1 的類別 1、2（慣稱範疇一、二）。
+            </p>
+            <p>
+              《碳費收費辦法》也只對這兩塊收費：<strong>直接排放</strong>與<strong>使用電力的間接排放</strong>。
+              收費對象是兩者合計年排放 2.5 萬公噸 CO₂e 以上的電力、燃氣供應業及製造業；
+              一般費率每公噸 300 元，提出自主減量計畫並達成目標者可適用 50 或 100 元的優惠費率；2026 年首次收費。
+            </p>
+            <p>
+              所以對列管事業來說，<strong>自有車隊</strong>燒的油屬於直接排放，要盤查申報，達到收費門檻的也會計入碳費；
+              <strong>委外運輸</strong>（14064-1 類別 3、範疇三）目前不在環境部的申報與碳費範圍。
+              但上面「看報告、訂規則的人」提到的金管會 IFRS 永續揭露要揭露範疇三，國際客戶也會要求運輸數字，這時就輪到 14083 上場。
+            </p>
+            <p class="caption">
+              依據：《溫室氣體排放量盤查登錄及查驗管理辦法》（112 年 9 月修正）第 3 條；《碳費收費辦法》（113 年 8 月發布）第 2、3 條；
+              費率依環境部 2024 年 10 月碳費費率審議結果；首次收費依中央社 2026 年 9 月 1 日報導。整理時間 2026 年 12 月；
+              法規可能修訂，請以環境部公告為準。本展只說明關係，不提供法遵建議。
+            </p>
+          </div>
+        </details>
 
         <p class="takeaway"><b>重點</b>14064-1 說「運輸要算」，14083 說「怎麼算」。兩者互補，不是誰取代誰。</p>
       </div>
@@ -1245,6 +1272,21 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             </div></details>
           </figcaption>
         </figure>
+        <details class="more">
+          <summary>延伸：同一桶油，放回 14064-1 盤查時怎麼分？</summary>
+          <div class="more-body">
+            <p class="caption">
+              14083 把「開採 → 煉製 → 運到加油站」合稱<strong>能源供應排放</strong>，和燃燒的營運排放加起來，才是一趟運輸的總排放。
+              放回公司的 14064-1 盤查時，卻要拆到不同類別。以公司自己的柴油設備為例（iPAS 115 年第三次初級・第二科第 14 題的官方答案）：
+              燃燒那一刻是<strong>類別 1</strong>；開採與煉製算買來的柴油這個產品的上游，是<strong>類別 4</strong>；
+              類別 4 只含這兩段，運到加油站那段歸在運輸（類別 3）。
+            </p>
+            <p class="caption">
+              兩種切法都對，只是用途不同：14064-1 要知道每一塊歸哪一類，14083 要的是一趟運輸完整的排放。
+              委外運輸時，運輸業者依 14083 算好的總排放，整筆放進貨主的類別 3（見展區 03）。
+            </p>
+          </div>
+        </details>
         <p class="takeaway"><b>重點</b>一條運輸鏈＝一串 TCE（運輸段＋轉運站）。每格各自算，再加起來；別忘了燃料進油箱前的能源供應排放。</p>
       </div>
     </section>
@@ -1390,6 +1432,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <p>
           一台車同時載好幾批貨時，不能把整趟排放都算給其中一批，必須把排放「分」出去。
           依指南對 14083 的說明，分配<strong>以實際質量為基礎</strong>是最常見的做法。
+          更一般的原則（例如 ISO 14067 產品碳足跡）是：能避免分配就避免，避不開才用物理關係（例如質量），最後才用經濟價值；依質量分配就屬於物理分配。
           下面自己拖動看看：三批貨各多重、各分到多少排放，以及如果改用「平均分配」會差多少。
         </p>
         <div class="alloc" id="alloc">
@@ -1625,7 +1668,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 <p class="sr" id="tanLive" aria-live="polite"></p>
 <button type="button" class="tan-show" id="tanShow" hidden aria-label="叫出導覽吉祥物碳碳">碳碳</button>
 
-<script src="./assets/app.js?v=20261205a"></script>
+<script src="./assets/app.js?v=20261205b"></script>
 <script src="./assets/mascot.js?v=20261204a"></script>
 </body>
 </html>
