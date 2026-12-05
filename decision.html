@@ -8,7 +8,7 @@
 <meta name="description" content="把 ISO 14083 運輸鏈算法放進採購決策：13 種汽車零件、3 家模擬供應商，拉動內部碳價，看最佳化模型怎麼重新分配訂單，以及排放與成本各變多少。">
 <link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
 <link rel="stylesheet" href="./assets/styles.css?v=20261205a">
-<link rel="stylesheet" href="./assets/decision.css?v=20261205a">
+<link rel="stylesheet" href="./assets/decision.css?v=20261205b">
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
 try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
 </head>
@@ -169,6 +169,39 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         </div>
 
         <div class="dc-detail" id="dcDetail" aria-live="polite" hidden></div>
+
+        <div class="dc-ai" id="dcAi">
+          <div class="dc-ai-head">
+            <h3 class="sub" style="margin:0">AI 白話解說 <span class="dc-ai-opt">選用・本機模型</span></h3>
+            <span class="dc-ai-state" id="aiState">未連線</span>
+          </div>
+          <p class="caption">訂單分配與所有數字都由上面的最佳化模型算出；AI 只負責用白話解釋、回答追問，不會改數字。
+          需要在<strong>這台電腦</strong>上執行本機模型（OpenAI 相容 API），試算資料不會離開這台電腦。沒有連線時，上面的規則式說明照樣可用。</p>
+          <div class="dc-ai-actions">
+            <button type="button" class="btn primary" id="aiExplain" disabled>請 AI 解釋這次試算</button>
+            <form class="dc-ai-ask" id="aiAskForm">
+              <label class="sr" for="aiAsk">追問 AI</label>
+              <input id="aiAsk" type="text" placeholder="追問，例如：為什麼輪圈改向 C 買？" autocomplete="off" disabled>
+              <button type="submit" class="btn" disabled>送出</button>
+            </form>
+            <button type="button" class="btn ghost" id="aiStop" hidden>停止</button>
+          </div>
+          <div class="dc-ai-log" id="aiLog" aria-live="polite" hidden></div>
+          <details class="more dc-ai-set">
+            <summary>連線設定</summary>
+            <div class="more-body">
+              <div class="dc-ai-grid">
+                <label>API 端點<input id="aiEndpoint" type="url" spellcheck="false"></label>
+                <label>模型<select id="aiModel"><option value="">（連線後列出）</option></select></label>
+                <label>API key（沒有就留空）<input id="aiKey" type="password" autocomplete="off" spellcheck="false"></label>
+                <label class="dc-ai-check"><input id="aiRemember" type="checkbox"> 在這個瀏覽器記住 key</label>
+              </div>
+              <p class="dc-ai-row"><button type="button" class="btn" id="aiConnect">連線／重新連線</button><button type="button" class="linkish" id="aiClear">清除對話</button></p>
+              <p class="caption">以 Strata 為例：預設端點是 <code>http://127.0.0.1:8080/v1</code>；要讓這個網頁呼叫它，需在 Strata 設定檔加入 <code id="aiCors">"cors_origins": ["https://1070440eric-sys.github.io"]</code>。
+              設定只存在這個瀏覽器；第一次連線時，瀏覽器可能會詢問是否允許存取本機網路，請按允許。</p>
+            </div>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -236,6 +269,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <li><strong>計算邊界：</strong><span id="metaBoundary">只算所列材料代理與上游物流，不含完整零件製程、損耗與未列材料；原物料與零件分開求解。</span></li>
           <li><strong>運輸係數：</strong>AusLCI v1.42（AFGC 2025 公開表格），含資本設備與基礎設施；轉運站為柴油耗用假設（0.35 L/t），非港口實測。</li>
           <li><strong>求解器：</strong>在你的瀏覽器裡用 glpk.js（GLPK）即時求解，不連任何伺服器。計算組用 Python（SciPy／HiGHS）求出的碳價 0 與 2,600 兩組結果，和這裡的 GLPK 在同一份資料上比對，訂單分配、成本與排放完全一致。</li>
+          <li><strong>AI 解說（選用）：</strong>只連使用者自己電腦上的本機模型（OpenAI 相容 API），按下「連線」才會連；送出去的只有上面這份試算摘要，AI 被要求只能引用其中的數字。沒有連線時不影響任何計算。</li>
           <li><strong>不能這樣用：</strong>不能當成產品碳足跡、不能拿來做供應商之間的正式比較聲明，也不是政府碳費或企業定價建議。</li>
         </ul>
       </div>
@@ -252,7 +286,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   </main>
 </div>
 
-<script type="module" src="./assets/decision.js?v=20261205a"></script>
+<script type="module" src="./assets/decision.js?v=20261205b"></script>
 <script>
 /* 直接點開本機檔案（file://）時，瀏覽器不會執行模組，試算台就不會啟動；給一句看得懂的提示 */
 setTimeout(function () {

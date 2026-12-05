@@ -4,6 +4,7 @@
    - 求解：assets/vendor/glpk/glpk.js（glpk.js 4.0.2，GPL-3.0，原檔未改），在瀏覽器內執行
    這支檔案只負責介面：讀資料、呼叫求解、把結果畫出來。 */
 import { buildModel, solveWithGLPK, transport } from "./calc/calculation.mjs";
+import { initAI } from "./decision-ai.js?v=20261205b";
 
 window.__dcBoot = true;
 
@@ -14,6 +15,7 @@ var DEF = { gamma: 60, local_min: 40, max_suppliers: 3, min_quality: 80 };
 var state = { cp: 2600, scope: "parts", gamma: 60, local_min: 40, max_suppliers: 3, min_quality: 80, part: { parts: "P06", raw: "R02" } };
 var data = null, glpk = null;
 var last = null; // 最近一次成功的試算結果
+var ai = { update: function () {} };
 
 var SUP_NOTE = { A: "海運進口", B: "在地", C: "在地" };
 var MODE = { road: "公路", rail: "鐵路", sea: "海運", hub: "轉運" };
@@ -99,10 +101,12 @@ async function run() {
   renderTable();
   renderDetail();
   renderLegs();
+  ai.update();
 }
 
 function renderInfeasible() {
   last = null;
+  ai.update();
   setStatus("在這組限制下找不到可行的訂單分配。常見原因：合作家數太少，但同一家又不能超過單一來源上限；或在地比例太高。請放寬「進階」裡的限制。", "error");
   $("#dcKpis").hidden = true; $("#dcCheck").hidden = true; $("#dcSplit").hidden = true; $("#dcDetail").hidden = true;
   $("#dcTbody").innerHTML = '<tr><td colspan="5" class="dc-empty">這組限制沒有可行解</td></tr>';
@@ -314,6 +318,60 @@ function renderFactors() {
   }
 }
 
+/* ---------- 給 AI 的試算摘要：只放模型算出的數字，AI 只能引用這些 ---------- */
+function offerLine(o, part) {
+  var cp = last.cp, b = last.base.allocation[o.id] || 0, x = last.opt.allocation[o.id] || 0;
+  var ub = Math.min(o.capacity, Math.floor(last.cfg.gamma * part.demand + 1e-9));
+  return "    " + o.supplier + "：單價 " + nf(o.price, 1) + " 元、材料排放 " + nf(o.e, 3) + " kg、運輸排放 " + nf(o.t, 4) +
+    " kg、含碳單價 " + nf(o.price + cp * (o.e + o.t) / 1000, 2) + " 元、MOQ " + nf(o.moq) + "、可買上限 " + nf(ub) +
+    "；訂購量 基準 " + nf(b) + " → 目前 " + nf(x);
+}
+function aiContext() {
+  if (!last) { return null; }
+  var b = last.base, o = last.opt, u = unitOf(last.scope), cfg = last.cfg;
+  var red = (b.carbon_kg - o.carbon_kg) / b.carbon_kg;
+  var L = [];
+  L.push("情境：" + (last.scope === "parts" ? "汽車零件 13 種" : "原物料（鋼材、鋁材）") + "，單位：" + u + "。模擬資料（匿名供應商、模擬價格與路線），排放係數為 IPCC AR5 GWP100 公開代理值。");
+  L.push("內部碳價：" + nf(last.cp) + " 元／t CO2e。比較基準：同一組限制、碳價 0。");
+  L.push("限制：同一品項向同一家最多 " + Math.round(cfg.gamma * 100) + "%（也不超過產能）；每個品項向台灣在地供應商（B、C）至少 " + Math.round(cfg.local_min * 100) +
+    "%；合作家數最多 " + cfg.max_suppliers + " 家；品質低於 " + cfg.min_quality + " 分的報價不進模型；要嘛不買、要嘛至少買到 MOQ；啟用一家供應商要付一次固定合作費。");
+  L.push("供應商：" + data.suppliers.map(function (s) {
+    return s.id + "＝" + s.region + "（" + (s.local ? "台灣在地" : "非在地，海運進口，運輸鏈有兩次轉運") + "，固定合作費 " + nf(s.fixed) + " 元，品質 " + s.quality + " 分）";
+  }).join("；"));
+  L.push("整體結果（基準 → 目前）：");
+  L.push("- 材料＋運輸排放：" + nf(b.carbon_kg / 1000, 2) + " t → " + nf(o.carbon_kg / 1000, 2) + " t，減少 " + nf(red * 100, 2) + "%（" + nf((b.carbon_kg - o.carbon_kg) / 1000, 2) + " t）");
+  L.push("- 其中運輸排放：" + nf(b.transport_kg / 1000, 2) + " t → " + nf(o.transport_kg / 1000, 2) + " t");
+  L.push("- 純採購金額：" + wan(b.purchase_cost) + " 萬元 → " + wan(o.purchase_cost) + " 萬元（" + pctSigned((o.purchase_cost - b.purchase_cost) / b.purchase_cost) + "）");
+  L.push("- 含固定合作費：" + wan(b.cost) + " 萬元 → " + wan(o.cost) + " 萬元（" + pctSigned((o.cost - b.cost) / b.cost) + "）");
+  L.push("- 內部碳成本：" + wan(o.carbon_cost) + " 萬元（只用來比較方案，不是實際要付的錢）");
+  var bb = sumBySupplier(b.allocation), oo = sumBySupplier(o.allocation);
+  L.push("- 各供應商訂購量合計：基準 " + data.suppliers.map(function (s) { return s.id + " " + nf(bb[s.id]); }).join("、") +
+    " → 目前 " + data.suppliers.map(function (s) { return s.id + " " + nf(oo[s.id]); }).join("、"));
+  var changed = [], same = [], sel = state.part[last.scope];
+  partsInScope().forEach(function (p) {
+    var pb = perPart(b.allocation, p.id), po = perPart(o.allocation, p.id);
+    var ch = data.suppliers.some(function (s) { return pb[s.id] !== po[s.id]; });
+    (ch ? changed : same).push(p);
+  });
+  function block(p, title) {
+    L.push(title + p.id + " " + p.name + "（需求 " + nf(p.demand) + " " + u + "，排放變化 " + signed(carbonDelta(p.id), 0) + " kg）：");
+    last.model.offers.filter(function (x) { return x.part === p.id; }).forEach(function (x) { L.push(offerLine(x, p)); });
+    data.offers.filter(function (x) { return x.part === p.id && !last.model.offers.some(function (m) { return m.id === x.id; }); })
+      .forEach(function (x) { L.push("    " + x.supplier + "：品質 " + x.quality + " 分，低於門檻，不進模型"); });
+  }
+  if (changed.length) { L.push("換了供應商的品項："); changed.forEach(function (p) { block(p, "* "); }); }
+  else { L.push("換了供應商的品項：無（分配和基準相同）"); }
+  if (same.length) { L.push("分配沒變的品項：" + same.map(function (p) { return p.id + " " + p.name; }).join("、")); }
+  var sp = data.parts.find(function (p) { return p.id === sel; });
+  if (sp && changed.indexOf(sp) < 0 && sp.scope === last.scope) { block(sp, "使用者目前在看的品項："); }
+  else if (sp) { L.push("使用者目前在看的品項：" + sp.id + " " + sp.name); }
+  if (last.cp > 0) {
+    L.push("模擬 KPI（挑預設碳價用的標準，不是模型限制）：減碳 ≥ 10% " + (red >= 0.1 ? "達到" : "未達") + "；純採購與含固定費增幅 ≤ 3% " +
+      (((o.purchase_cost - b.purchase_cost) / b.purchase_cost <= 0.03 && (o.cost - b.cost) / b.cost <= 0.03) ? "達到" : "超過"));
+  }
+  return L.join("\n");
+}
+
 /* ---------- 綁定控制項 ---------- */
 function syncPresets() {
   $$(".dc-presets .btn").forEach(function (b) { b.classList.toggle("is-on", Number(b.getAttribute("data-cp")) === state.cp); });
@@ -378,6 +436,7 @@ async function init() {
     return;
   }
   bind();
+  ai = initAI(aiContext);
   run();
 }
 

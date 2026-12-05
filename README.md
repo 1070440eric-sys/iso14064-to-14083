@@ -32,4 +32,4 @@
 - 求解器：`assets/vendor/glpk/glpk.js`（glpk.js 4.0.2，GPL-3.0，原檔未改，授權見同資料夾 LICENSE）。
 - 這一頁用到 JavaScript 模組與 Web Worker，**必須用網址開啟**（GitHub Pages，或在資料夾執行 `python -m http.server` 後開 `http://localhost:8000/decision.html`）；直接點開檔案不會啟動試算台。首頁不受影響，仍可直接開啟。
 - 計算組改版時，用新版 `calculation.mjs`、`automotive.json` 覆蓋後，確認碳價 0 與 2,600 的結果和計算組 `results/comparison.csv` 一致。
-
+- AI 白話解說（選用）：`assets/decision-ai.js` 連使用者本機的 OpenAI 相容 API（例如 Strata，預設 `http://127.0.0.1:8080/v1`），需在本機模型設定 CORS 允許本站網址。只有按下「連線」才會呼叫本機位址；端點、模型與 API key 只存在該瀏覽器的 localStorage。

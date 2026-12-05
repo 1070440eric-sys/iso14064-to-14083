@@ -151,3 +151,33 @@
   .dc-kpi b{font-size:22px}
   .dc-split-row{grid-template-columns:1fr;gap:4px}
 }
+
+/* ---------- AI 白話解說（選用，本機模型） ---------- */
+.dc-ai{margin-top:30px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card);padding:16px 18px 18px}
+.dc-ai-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.dc-ai-opt{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:400;margin-left:8px}
+.dc-ai-state{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:2px 10px}
+.dc-ai-state.is-ok{color:var(--ok);border-color:var(--ok)}
+.dc-ai-state.is-error{color:var(--signal);border-color:var(--signal)}
+.dc-ai-state.is-busy{color:var(--sea);border-color:var(--sea)}
+.dc-ai-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.dc-ai-ask{display:flex;gap:6px;flex:1 1 320px;min-width:0}
+.dc-ai-ask input{flex:1;min-width:0;font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);color:var(--ink)}
+.dc-ai-log{margin-top:14px;display:grid;gap:10px;max-height:520px;overflow-y:auto;padding-right:4px}
+.dc-ai-msg{border-radius:var(--radius);padding:10px 14px;font-size:15.5px;line-height:1.8}
+.dc-ai-msg p{margin:0 0 .5em}
+.dc-ai-msg p:last-child{margin-bottom:0}
+.dc-ai-msg ul{margin:.2em 0 .5em;padding-left:1.2em}
+.dc-ai-msg.user{justify-self:end;max-width:80%;background:var(--ink);color:var(--on-accent)}
+.dc-ai-msg.ai{background:var(--paper-2);border-left:3px solid var(--sea)}
+.dc-ai-msg.info{font-size:13.5px;color:var(--muted);padding:4px 2px}
+.dc-ai-msg.info.err{color:var(--signal)}
+.dc-ai-wait{color:var(--muted)}
+.dc-ai-cut{color:var(--signal);font-size:13px}
+.dc-ai-set{margin-top:14px}
+.dc-ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 18px;padding-top:12px}
+.dc-ai-grid label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--ink-soft)}
+.dc-ai-grid input,.dc-ai-grid select{font:inherit;font-size:14.5px;padding:6px 9px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);color:var(--ink)}
+.dc-ai-grid .dc-ai-check{flex-direction:row;align-items:center;gap:8px;align-self:end}
+.dc-ai-row{display:flex;gap:10px;align-items:center;margin:12px 0 0}
+.dc-ai-set code{font-family:var(--mono);font-size:12.5px;background:var(--paper-2);padding:1px 5px;border-radius:2px;word-break:break-all}
