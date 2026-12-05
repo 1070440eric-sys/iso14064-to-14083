@@ -51,6 +51,7 @@
 .dc-kpi-check{margin:10px 0 0;font-size:13.5px;color:var(--ink-soft)}
 .dc-kpi-check .ok{color:var(--ok);font-weight:600}
 .dc-kpi-check .no{color:var(--signal);font-weight:600}
+.dc-kpi-check .dc-fixed-note{display:block;margin-top:6px}
 
 .dc-h{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--ink-soft);margin:22px 0 10px;letter-spacing:.02em}
 .dc-split-rows{display:grid;gap:8px}

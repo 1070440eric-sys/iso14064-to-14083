@@ -136,8 +136,18 @@ function renderKpis() {
     chk.innerHTML = "模擬 KPI：減碳 ≥ 10% " + (okR ? '<span class="ok">達到</span>' : '<span class="no">未達</span>') +
       "；兩種成本增幅 ≤ 3% " + (okC ? '<span class="ok">達到</span>' : '<span class="no">超過</span>') +
       "。內部碳成本 " + wan(o.carbon_cost) + " 萬元只用來比較方案，不是實際要付的錢。";
+    var df = o.fixed_cost - b.fixed_cost;
+    if (cost > 0.03 && pur <= 0.03 && df > 0) {
+      chk.innerHTML += '<span class="dc-fixed-note">含固定費超過 3%，主因是固定合作費：啟用的供應商從 ' + activeIds(b.allocation) + " 換成 " + activeIds(o.allocation) +
+        "，固定費 " + wan(b.fixed_cost) + " → " + wan(o.fixed_cost) + " 萬元，光這一項就占 " + signed(df / b.cost * 100, 2) + " 個百分點；純採購只 " + pctSigned(pur) +
+        "。這個情境的採購總額小（約 " + nf(b.purchase_cost / 10000) + " 萬元），一筆固定費的影響會被放大。模型把零件和原物料分開求解，固定費各算一次。</span>";
+    }
   }
   chk.hidden = false;
+}
+function activeIds(alloc) {
+  var by = sumBySupplier(alloc);
+  return data.suppliers.filter(function (s) { return by[s.id] > 0; }).map(function (s) { return s.id; }).join("、");
 }
 
 /* ---------- 供應商合計 ---------- */
@@ -343,6 +353,7 @@ function aiContext() {
   L.push("- 其中運輸排放：" + nf(b.transport_kg / 1000, 2) + " t → " + nf(o.transport_kg / 1000, 2) + " t");
   L.push("- 純採購金額：" + wan(b.purchase_cost) + " 萬元 → " + wan(o.purchase_cost) + " 萬元（" + pctSigned((o.purchase_cost - b.purchase_cost) / b.purchase_cost) + "）");
   L.push("- 含固定合作費：" + wan(b.cost) + " 萬元 → " + wan(o.cost) + " 萬元（" + pctSigned((o.cost - b.cost) / b.cost) + "）");
+  L.push("- 其中固定合作費：" + wan(b.fixed_cost) + " 萬元（啟用 " + activeIds(b.allocation) + "）→ " + wan(o.fixed_cost) + " 萬元（啟用 " + activeIds(o.allocation) + "）");
   L.push("- 內部碳成本：" + wan(o.carbon_cost) + " 萬元（只用來比較方案，不是實際要付的錢）");
   var bb = sumBySupplier(b.allocation), oo = sumBySupplier(o.allocation);
   L.push("- 各供應商訂購量合計：基準 " + data.suppliers.map(function (s) { return s.id + " " + nf(bb[s.id]); }).join("、") +

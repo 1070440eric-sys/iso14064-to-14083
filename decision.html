@@ -8,7 +8,7 @@
 <meta name="description" content="把 ISO 14083 運輸鏈算法放進採購決策：13 種汽車零件、3 家模擬供應商，拉動內部碳價，看最佳化模型怎麼重新分配訂單，以及排放與成本各變多少。">
 <link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
 <link rel="stylesheet" href="./assets/styles.css?v=20261205a">
-<link rel="stylesheet" href="./assets/decision.css?v=20261205b">
+<link rel="stylesheet" href="./assets/decision.css?v=20261205e">
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
 try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
 </head>
@@ -267,8 +267,10 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <ul class="dc-list">
           <li><strong>資料版本：</strong><span id="metaVer">碳路領航計算組 v4.0（AR6 GWP100）</span>；15 個品項（13 種零件＋2 種原物料）、45 組候選報價、3 家匿名供應商。</li>
           <li><strong>計算邊界：</strong><span id="metaBoundary">只算所列材料代理與上游物流，不含完整零件製程、損耗與未列材料；原物料與零件分開求解。</span></li>
-          <li><strong>材料係數：</strong>國際 EPD 與產業平均資料（EN 15804+A2／EF 3.1，IPCC AR6 GWP100），原生與再生各一個值；其中原生銅與原生 PP 是用各氣體分項重算成 AR6。都是代理值，不是台灣供應商的產品碳足跡。</li>
-          <li><strong>運輸係數：</strong>GLEC Framework v3.1（2024）預設值，WTW（含燃料上游），以 AR6 換算、對齊 ISO 14083；公路為歐洲 34–40 t 聯結車值依 GLEC 規則對亞洲加 22%，海運為東北亞區內貨櫃航線，轉運站為一般常溫轉運站的預設值。都是產業平均，不是實際承運商或港口資料。</li>
+          <li><strong>材料係數：</strong>國際 EPD 與產業平均資料（EN 15804+A2／EF 3.1，IPCC AR6 GWP100）；鋼、鋁、銅、PP 各有原生與再生兩個值，鑄鐵三家共用同一個代理值；其中原生銅與原生 PP 是用各氣體分項重算成 AR6。都是代理值，不是台灣供應商的產品碳足跡。</li>
+          <li><strong>運輸係數：</strong>GLEC Framework v3.1（2024）預設值，WTW（含燃料上游），以 AR6 換算、對齊 ISO 14083；公路為歐洲 34–40 t 聯結車值依 GLEC 規則對亞洲加 22%，海運為東北亞區內貨櫃航線（每 TEU 依 GLEC 標準以 10 t 換算成 tkm），轉運站為一般常溫轉運站的預設值。都是產業平均，不是實際承運商或港口資料。
+            加 22% 的規則在 GLEC 裡適用「中國以外的亞洲」；供應商 A 在中國境內那 80 km，GLEC v3.1 另有中國專用表，這裡為了簡化沿用同一個值。改用中國表（35–40 t 聯結車）重算，碳價 2,100 元時減碳率一樣是 19.58%。
+            鐵路係數（歐盟柴油平均）目前沒有路線用到，只是列出來。</li>
           <li><strong>GWP 版本：</strong>依專案要求採 IPCC AR6。台灣環境部目前公告的盤查係數仍採 AR5，正式申報時要依主管機關規定。</li>
           <li><strong>求解器：</strong>在你的瀏覽器裡用 glpk.js（GLPK）即時求解，不連任何伺服器。計算組用 Python（SciPy／HiGHS）求出的碳價 0 與預設碳價兩組結果，和這裡的 GLPK 在同一份資料上比對，訂單分配、成本與排放完全一致；0–4,000 元共 41 個碳價點也逐點一致。</li>
           <li><strong>AI 解說（選用）：</strong>只連使用者自己設定的模型伺服器（OpenAI 相容 API，本機或 Tailscale 網址），按下「連線」才會連；送出去的只有上面這份試算摘要，AI 被要求只能引用其中的數字。沒有連線時不影響任何計算。</li>
@@ -288,7 +290,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   </main>
 </div>
 
-<script type="module" src="./assets/decision.js?v=20261205d"></script>
+<script type="module" src="./assets/decision.js?v=20261205e"></script>
 <script>
 /* 直接點開本機檔案（file://）時，瀏覽器不會執行模組，試算台就不會啟動；給一句看得懂的提示 */
 setTimeout(function () {
