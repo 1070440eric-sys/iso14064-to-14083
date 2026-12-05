@@ -60,7 +60,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 
       <div class="dc-warn">
         <p><strong>這是模擬案例，不是任何公司的真實資料。</strong>
-        供應商為匿名的 A／B／C，需求、價格、材料清單（BOM）與路線距離都是模擬值；排放係數為 IPCC AR5 GWP100 公開代理值，
+        供應商為匿名的 A／B／C，需求、價格、材料清單（BOM）與路線距離都是模擬值；排放係數為 IPCC AR6 GWP100 的公開代理值（國際 EPD、產業平均與 GLEC 運輸預設值），
         不是供應商的產品碳足跡，也未經第三方查證。用來理解「碳價怎麼改變採購」，不能拿來做正式盤查或比較聲明。</p>
       </div>
     </section>
@@ -79,13 +79,13 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <div class="sb-ctrl">
             <div class="dc-cp">
               <div class="slider">
-                <label for="cp">內部碳價：<output id="cpOut">2,600</output> 元／t CO₂e</label>
-                <input id="cp" type="range" min="0" max="4000" step="100" value="2600">
+                <label for="cp">內部碳價：<output id="cpOut">2,100</output> 元／t CO₂e</label>
+                <input id="cp" type="range" min="0" max="4000" step="100" value="2100">
               </div>
               <div class="dc-presets" role="group" aria-label="常用碳價">
                 <button type="button" class="btn ghost" data-cp="0">0（只看價格）</button>
                 <button type="button" class="btn ghost" data-cp="1500">1,500</button>
-                <button type="button" class="btn ghost" data-cp="2600">2,600（預設）</button>
+                <button type="button" class="btn ghost" data-cp="2100" id="cpDefaultBtn">2,100（預設）</button>
                 <button type="button" class="btn ghost" data-cp="4000">4,000</button>
               </div>
             </div>
@@ -225,8 +225,8 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <div class="dc-factors" id="dcFactors"></div>
         <div class="note">
           <p>
-            展區 06 的案例 A 用的是指南示範值（公路 0.150 kg CO₂e/tkm）；這裡用的是澳洲 AusLCI 的公開代理值（公路 0.10），而且<strong>含車輛與基礎設施</strong>，不是嚴格的 ISO 14083 邊界。
-            同一條 6,500 tkm 的路線，用這套係數算：拆開運輸鏈 <strong>374.1</strong> kg CO₂e、全程套公路 <strong>650.0</strong> kg CO₂e，差 42%；
+            展區 06 的案例 A 是重現指南裡的範例，所以照用指南的示範值（公路 0.150 kg CO₂e/tkm）；這裡用的是 <strong>GLEC Framework v3.1</strong> 的產業預設值（公路約 0.123，歐洲聯結車值依 GLEC 規則對亞洲加 22%），同樣是 WTW、對齊 ISO 14083。
+            同一條 6,500 tkm 的路線，用這套係數算：拆開運輸鏈 <strong>364.3</strong> kg CO₂e、全程套公路 <strong>800.9</strong> kg CO₂e，差 55%；
             展區 06 用指南係數則是 318.3 對 975.0，差 67%。<br>
             <strong>算法一樣、係數來源不同，數字就不同</strong>——這就是為什麼比較供應商之前，要先統一計算口徑。
           </p>
@@ -261,14 +261,16 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             </tbody>
           </table>
         </div>
-        <p class="caption">「減碳至少 10%、成本增幅不超過 3%」是計算組挑選預設碳價 2,600 元的判斷標準，<strong>不是</strong>模型的限制式；換一組限制或資料，不保證達標。</p>
+        <p class="caption">「減碳至少 10%、成本增幅不超過 3%」是計算組挑選預設碳價（目前 <span id="cpDefaultTxt">2,100</span> 元）的判斷標準，<strong>不是</strong>模型的限制式；換一組限制或資料，不保證達標。</p>
 
         <h3 class="sub">資料與求解器</h3>
         <ul class="dc-list">
-          <li><strong>資料版本：</strong><span id="metaVer">碳路領航計算組 v3.0（AR5）</span>；15 個品項（13 種零件＋2 種原物料）、45 組候選報價、3 家匿名供應商。</li>
+          <li><strong>資料版本：</strong><span id="metaVer">碳路領航計算組 v4.0（AR6 GWP100）</span>；15 個品項（13 種零件＋2 種原物料）、45 組候選報價、3 家匿名供應商。</li>
           <li><strong>計算邊界：</strong><span id="metaBoundary">只算所列材料代理與上游物流，不含完整零件製程、損耗與未列材料；原物料與零件分開求解。</span></li>
-          <li><strong>運輸係數：</strong>AusLCI v1.42（AFGC 2025 公開表格），含資本設備與基礎設施；轉運站為柴油耗用假設（0.35 L/t），非港口實測。</li>
-          <li><strong>求解器：</strong>在你的瀏覽器裡用 glpk.js（GLPK）即時求解，不連任何伺服器。計算組用 Python（SciPy／HiGHS）求出的碳價 0 與 2,600 兩組結果，和這裡的 GLPK 在同一份資料上比對，訂單分配、成本與排放完全一致。</li>
+          <li><strong>材料係數：</strong>國際 EPD 與產業平均資料（EN 15804+A2／EF 3.1，IPCC AR6 GWP100），原生與再生各一個值；其中原生銅與原生 PP 是用各氣體分項重算成 AR6。都是代理值，不是台灣供應商的產品碳足跡。</li>
+          <li><strong>運輸係數：</strong>GLEC Framework v3.1（2024）預設值，WTW（含燃料上游），以 AR6 換算、對齊 ISO 14083；公路為歐洲 34–40 t 聯結車值依 GLEC 規則對亞洲加 22%，海運為東北亞區內貨櫃航線，轉運站為一般常溫轉運站的預設值。都是產業平均，不是實際承運商或港口資料。</li>
+          <li><strong>GWP 版本：</strong>依專案要求採 IPCC AR6。台灣環境部目前公告的盤查係數仍採 AR5，正式申報時要依主管機關規定。</li>
+          <li><strong>求解器：</strong>在你的瀏覽器裡用 glpk.js（GLPK）即時求解，不連任何伺服器。計算組用 Python（SciPy／HiGHS）求出的碳價 0 與預設碳價兩組結果，和這裡的 GLPK 在同一份資料上比對，訂單分配、成本與排放完全一致；0–4,000 元共 41 個碳價點也逐點一致。</li>
           <li><strong>AI 解說（選用）：</strong>只連使用者自己設定的模型伺服器（OpenAI 相容 API，本機或 Tailscale 網址），按下「連線」才會連；送出去的只有上面這份試算摘要，AI 被要求只能引用其中的數字。沒有連線時不影響任何計算。</li>
           <li><strong>不能這樣用：</strong>不能當成產品碳足跡、不能拿來做供應商之間的正式比較聲明，也不是政府碳費或企業定價建議。</li>
         </ul>
@@ -281,12 +283,12 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <p class="foot-team-name">臺中科大 AIBILA Lab.</p>
         </div>
       </div>
-      <p>計算模型與資料：碳路領航計算組 v3.0（AR5）｜求解器：<a href="https://github.com/jvail/glpk.js">glpk.js</a> 4.0.2（GPL-3.0，原檔未修改）<br>純靜態網頁・試算在瀏覽器內完成・無追蹤、無登入、無資料庫</p>
+      <p>計算模型與資料：碳路領航計算組 v4.0（AR6）｜求解器：<a href="https://github.com/jvail/glpk.js">glpk.js</a> 4.0.2（GPL-3.0，原檔未修改）<br>純靜態網頁・試算在瀏覽器內完成・無追蹤、無登入、無資料庫</p>
     </footer>
   </main>
 </div>
 
-<script type="module" src="./assets/decision.js?v=20261205c"></script>
+<script type="module" src="./assets/decision.js?v=20261205d"></script>
 <script>
 /* 直接點開本機檔案（file://）時，瀏覽器不會執行模組，試算台就不會啟動；給一句看得懂的提示 */
 setTimeout(function () {

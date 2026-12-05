@@ -28,8 +28,8 @@
 
 ## 延伸展區：低碳採購試算（decision.html）
 
-- 計算模組與資料來自碳路領航計算組 v3.0（AR5）：`assets/calc/calculation.mjs`、`assets/calc/automotive.json`（原檔未改）。模擬資料，非任何公司真實資料。
+- 計算模組與資料來自碳路領航計算組 v4.0（AR6 GWP100）：`assets/calc/calculation.mjs`、`assets/calc/automotive.json`（原檔未改）。模擬資料，非任何公司真實資料。
 - 求解器：`assets/vendor/glpk/glpk.js`（glpk.js 4.0.2，GPL-3.0，原檔未改，授權見同資料夾 LICENSE）。
 - 這一頁用到 JavaScript 模組與 Web Worker，**必須用網址開啟**（GitHub Pages，或在資料夾執行 `python -m http.server` 後開 `http://localhost:8000/decision.html`）；直接點開檔案不會啟動試算台。首頁不受影響，仍可直接開啟。
-- 計算組改版時，用新版 `calculation.mjs`、`automotive.json` 覆蓋後，確認碳價 0 與 2,600 的結果和計算組 `results/comparison.csv` 一致。
+- 計算組改版時，用新版 `calculation.mjs`、`automotive.json` 覆蓋後，確認碳價 0 與預設碳價（頁面從 `automotive.json` 的 `config.default_cp` 讀取，目前 2,100）的結果和計算組 `results/comparison.csv` 一致。
 - AI 白話解說（選用）：`assets/decision-ai.js` 連使用者自己設定的 OpenAI 相容 API（本機的 Strata 預設 `http://127.0.0.1:8080/v1`，或另一台電腦用 Tailscale 分享的 https 網址），需在模型伺服器設定 CORS 允許本站網址。只有按下「連線」才會呼叫本機位址；端點、模型與 API key 只存在該瀏覽器的 localStorage。
