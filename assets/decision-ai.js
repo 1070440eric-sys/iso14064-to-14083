@@ -1,5 +1,6 @@
 /* 延伸展區：AI 白話解說（選用）
-   - 連的是使用者自己電腦上的本機模型（OpenAI 相容 API，例如 Strata 預設 http://127.0.0.1:8080/v1）。
+   - 連的是使用者自己設定的模型伺服器（OpenAI 相容 API）：本機（例如 Strata 預設 http://127.0.0.1:8080/v1），
+     或另一台電腦用 Tailscale 分享的 https 網址。只填主機時自動補上 /v1。
    - 只有使用者按下「連線」才會碰本機位址；一般訪客打開網頁不會自動連線。
    - 數字全部由最佳化模型算出，AI 只解釋；系統提示要求它只能引用試算結果裡的數字。
    - 設定（端點、模型、API key）只存在這個瀏覽器的 localStorage，不會送到任何其他地方。 */
@@ -55,7 +56,10 @@ export function initAI(getContext) {
   if (savedKey) { keyIn.value = savedKey; remember.checked = true; }
   if (corsHint) { corsHint.textContent = '"cors_origins": ["' + location.origin + '"]'; }
 
-  function base() { return ep.value.trim().replace(/\/+$/, ""); }
+  function base() {
+    var u = ep.value.trim().replace(/\/+$/, "");
+    return /^https?:\/\/[^\/]+$/i.test(u) ? u + "/v1" : u;
+  }
   function headers() {
     var h = { "Content-Type": "application/json" };
     if (keyIn.value.trim()) { h.Authorization = "Bearer " + keyIn.value.trim(); }
@@ -69,10 +73,10 @@ export function initAI(getContext) {
     btnStop.hidden = !b;
   }
   function explainError(e, res) {
-    if (res && (res.status === 401 || res.status === 403)) { return "本機模型拒絕存取（HTTP " + res.status + "）：請在「連線設定」填入 API key。"; }
-    if (res) { return "本機模型回應錯誤（HTTP " + res.status + "）。"; }
+    if (res && (res.status === 401 || res.status === 403)) { return "模型伺服器拒絕存取（HTTP " + res.status + "）：請在「連線設定」填入 API key。"; }
+    if (res) { return "模型伺服器回應錯誤（HTTP " + res.status + "）。端點通常要以 /v1 結尾。"; }
     if (e && e.name === "AbortError") { return "已停止。"; }
-    return "連不到 " + base() + "。請確認：① 本機模型正在執行；② 設定檔的 cors_origins 有加入 " + location.origin + "；③ 瀏覽器詢問「存取本機網路」時按允許。";
+    return "連不到 " + base() + "。請確認：① 模型伺服器正在執行（用 Tailscale 網址時，這台裝置也要登入同一個 tailnet）；② 伺服器設定的 cors_origins 有加入 " + location.origin + "；③ 瀏覽器詢問是否允許存取本機或私人網路時按允許。";
   }
 
   async function connect() {

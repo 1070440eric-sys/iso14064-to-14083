@@ -172,11 +172,11 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 
         <div class="dc-ai" id="dcAi">
           <div class="dc-ai-head">
-            <h3 class="sub" style="margin:0">AI 白話解說 <span class="dc-ai-opt">選用・本機模型</span></h3>
+            <h3 class="sub" style="margin:0">AI 白話解說 <span class="dc-ai-opt">選用・自架模型</span></h3>
             <span class="dc-ai-state" id="aiState">未連線</span>
           </div>
           <p class="caption">訂單分配與所有數字都由上面的最佳化模型算出；AI 只負責用白話解釋、回答追問，不會改數字。
-          需要在<strong>這台電腦</strong>上執行本機模型（OpenAI 相容 API），試算資料不會離開這台電腦。沒有連線時，上面的規則式說明照樣可用。</p>
+          要連到你們自己的模型伺服器（OpenAI 相容 API，例如本機的 Strata，或透過 Tailscale 分享的網址），試算摘要只會送到那台伺服器。沒有連線時，上面的規則式說明照樣可用。</p>
           <div class="dc-ai-actions">
             <button type="button" class="btn primary" id="aiExplain" disabled>請 AI 解釋這次試算</button>
             <form class="dc-ai-ask" id="aiAskForm">
@@ -197,8 +197,8 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
                 <label class="dc-ai-check"><input id="aiRemember" type="checkbox"> 在這個瀏覽器記住 key</label>
               </div>
               <p class="dc-ai-row"><button type="button" class="btn" id="aiConnect">連線／重新連線</button><button type="button" class="linkish" id="aiClear">清除對話</button></p>
-              <p class="caption">以 Strata 為例：預設端點是 <code>http://127.0.0.1:8080/v1</code>；要讓這個網頁呼叫它，需在 Strata 設定檔加入 <code id="aiCors">"cors_origins": ["https://1070440eric-sys.github.io"]</code>。
-              設定只存在這個瀏覽器；第一次連線時，瀏覽器可能會詢問是否允許存取本機網路，請按允許。</p>
+              <p class="caption">端點可以填本機（Strata 預設 <code>http://127.0.0.1:8080/v1</code>），也可以填另一台電腦用 Tailscale 分享的網址（例如 <code>https://電腦名稱.xxxx.ts.net:8443</code>，沒寫 <code>/v1</code> 會自動補上；這台裝置要登入同一個 tailnet）。要讓這個網頁呼叫它，模型伺服器的設定檔需加入 <code id="aiCors">"cors_origins": ["https://1070440eric-sys.github.io"]</code>。
+              設定只存在這個瀏覽器；第一次連線時，瀏覽器可能會詢問是否允許存取本機或私人網路，請按允許。</p>
             </div>
           </details>
         </div>
@@ -269,7 +269,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <li><strong>計算邊界：</strong><span id="metaBoundary">只算所列材料代理與上游物流，不含完整零件製程、損耗與未列材料；原物料與零件分開求解。</span></li>
           <li><strong>運輸係數：</strong>AusLCI v1.42（AFGC 2025 公開表格），含資本設備與基礎設施；轉運站為柴油耗用假設（0.35 L/t），非港口實測。</li>
           <li><strong>求解器：</strong>在你的瀏覽器裡用 glpk.js（GLPK）即時求解，不連任何伺服器。計算組用 Python（SciPy／HiGHS）求出的碳價 0 與 2,600 兩組結果，和這裡的 GLPK 在同一份資料上比對，訂單分配、成本與排放完全一致。</li>
-          <li><strong>AI 解說（選用）：</strong>只連使用者自己電腦上的本機模型（OpenAI 相容 API），按下「連線」才會連；送出去的只有上面這份試算摘要，AI 被要求只能引用其中的數字。沒有連線時不影響任何計算。</li>
+          <li><strong>AI 解說（選用）：</strong>只連使用者自己設定的模型伺服器（OpenAI 相容 API，本機或 Tailscale 網址），按下「連線」才會連；送出去的只有上面這份試算摘要，AI 被要求只能引用其中的數字。沒有連線時不影響任何計算。</li>
           <li><strong>不能這樣用：</strong>不能當成產品碳足跡、不能拿來做供應商之間的正式比較聲明，也不是政府碳費或企業定價建議。</li>
         </ul>
       </div>
@@ -286,7 +286,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   </main>
 </div>
 
-<script type="module" src="./assets/decision.js?v=20261205b"></script>
+<script type="module" src="./assets/decision.js?v=20261205c"></script>
 <script>
 /* 直接點開本機檔案（file://）時，瀏覽器不會執行模組，試算台就不會啟動；給一句看得懂的提示 */
 setTimeout(function () {
