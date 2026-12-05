@@ -18,9 +18,18 @@
 | 06 | 貨運案例與排放分配（可互動） |
 | 07 | 自我檢測 |
 | 08 | 參考資料與資料誠信說明 |
+| 延伸 | 低碳採購試算（`decision.html`）：把材料與運輸排放放進採購決策，在瀏覽器內用 MILP 求解 |
 
 ## 資料來源
 
 案例 A 數值取自 CLECAT（譯自 Umweltbundesamt）《Greenhouse gas emissions in the transport sector — Guide to ISO 14083》；案例 B 為教學假設。完整出處見網站展區 08。
 
 本網站為教育用途，不構成正式盤查、查證或認證建議。本 repo 不包含 ISO 標準全文。
+
+## 延伸展區：低碳採購試算（decision.html）
+
+- 計算模組與資料來自碳路領航計算組 v3.0（AR5）：`assets/calc/calculation.mjs`、`assets/calc/automotive.json`（原檔未改）。模擬資料，非任何公司真實資料。
+- 求解器：`assets/vendor/glpk/glpk.js`（glpk.js 4.0.2，GPL-3.0，原檔未改，授權見同資料夾 LICENSE）。
+- 這一頁用到 JavaScript 模組與 Web Worker，**必須用網址開啟**（GitHub Pages，或在資料夾執行 `python -m http.server` 後開 `http://localhost:8000/decision.html`）；直接點開檔案不會啟動試算台。首頁不受影響，仍可直接開啟。
+- 計算組改版時，用新版 `calculation.mjs`、`automotive.json` 覆蓋後，確認碳價 0 與 2,600 的結果和計算組 `results/comparison.csv` 一致。
+

@@ -1100,3 +1100,11 @@ figcaption details.more{background:transparent}
 /* 摺疊框內的圖不要往側欄凸出 */
 details.more .fam,details.more .chain-run{margin-left:0!important}
 @media (min-width:1001px){details.more .fam svg,details.more .chain-run svg{min-width:0}}
+
+/* ---------- 延伸展區入口（低碳採購試算 decision.html） ---------- */
+.rail-ext{display:block;margin:14px 0 0;padding:9px 12px;font-size:13.5px;color:var(--signal);text-decoration:none;border:1px solid var(--rule);border-radius:var(--radius)}
+.rail-ext i{display:block;font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail-ext:hover{border-color:var(--signal)}
+.next-ext a{font-weight:600;white-space:nowrap}
+@media (max-width:1000px){.rail-ext{display:none}}
+@media (max-width:640px){.topnav-ext{display:none}}

@@ -7,7 +7,7 @@
 <title>從 ISO 14064 到 ISO 14083｜一趟看得懂的運輸鏈碳排展</title>
 <meta name="description" content="一個給零基礎讀者的互動式科普網站：從企業熟悉的 ISO 14064-1 溫室氣體盤查，一步步理解 ISO 14083 如何量化貨運與客運運輸鏈的排放。">
 <link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
-<link rel="stylesheet" href="./assets/styles.css?v=20261103a">
+<link rel="stylesheet" href="./assets/styles.css?v=20261205a">
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
 /* 使用者手動選過深色／淺色就沿用；沒選過就跟著系統（在 CSS 載入前先設好，避免閃一下白） */
 try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
@@ -31,6 +31,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
       <a href="#glossary">術語</a>
       <a href="#case">案例</a>
       <a href="#refs">參考資料</a>
+      <a href="./decision.html" class="topnav-ext">採購試算</a>
     </nav>
     <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false" aria-label="深色模式" title="切換深色／淺色">
       <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
@@ -54,6 +55,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
       <li><a href="#s7"><i>07</i>帶走的收穫</a></li>
       <li><a href="#refs"><i>08</i>參考資料</a></li>
     </ol>
+    <a class="rail-ext" href="./decision.html"><i>延伸</i>低碳採購試算 →</a>
     <p class="rail-note">本展為教學說明，<br>不提供正式盤查或認證建議。</p>
   </aside>
 
@@ -340,6 +342,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <li><a href="#case"><b>06</b><span>一批貨的案例</span><em>看資料怎麼變成數字</em></a></li>
           <li><a href="#s7"><b>07</b><span>帶走的收穫</span><em>兩張標準的分工</em></a></li>
           <li><a href="#refs"><b>08</b><span>參考資料</span><em>每個數字都能回溯</em></a></li>
+          <li><a href="./decision.html"><b>延伸</b><span>低碳採購試算</span><em>把排放放進採購決策</em></a></li>
         </ol>
       </div>
     </section>
@@ -1413,6 +1416,10 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <p class="caption" id="allocNote"></p>
         </div>
         <p class="takeaway"><b>重點</b>排放 ＝ 活動量 × 排放強度。距離短不代表排得少，選什麼運具影響最大。</p>
+        <div class="note next-ext">
+          <p><strong>算出來之後呢？</strong>同一套「拆段、乘強度、加總」的算法，也能拿來比較供應商：把材料與運輸排放換算成成本，看訂單該怎麼分。
+          <a href="./decision.html">前往延伸展區：低碳採購試算 →</a></p>
+        </div>
       </div>
     </section>
 

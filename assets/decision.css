@@ -1,0 +1,153 @@
+@charset "UTF-8";
+/* 延伸展區：低碳採購試算（decision.html）
+   沿用 styles.css 的色票與元件，只補這一頁才有的版面。
+   供應商用三個固定顏色，圖上同時寫字母，不只靠顏色辨認。 */
+
+:root{--supA:#7A4B8C;--supB:#2A6F73;--supC:#C2410C}
+:root[data-theme="dark"]{--supA:#C79BE0;--supB:#5FBBBF;--supC:#F2864A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--supA:#C79BE0;--supB:#5FBBBF;--supC:#F2864A}}
+
+/* 這一頁沒有左側展區軌 */
+.shell.solo{grid-template-columns:minmax(0,1fr)}
+
+/* ---------- 入口三步驟 ---------- */
+.dc-flow{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
+.dc-flow li{background:var(--paper);padding:14px 16px 16px;display:flex;flex-direction:column;gap:2px}
+.dc-flow b{font-family:var(--serif);font-size:20px}
+.dc-flow span{font-size:14px;color:var(--ink-soft)}
+.dc-flow a{font-family:var(--mono);font-size:12px;letter-spacing:.06em;margin-top:6px;text-decoration:none}
+.dc-flow li.is-here{background:var(--card);box-shadow:inset 0 3px 0 var(--signal)}
+.dc-flow li.is-here b{color:var(--signal)}
+.dc-warn{margin-top:22px;padding:14px 18px;background:var(--note-bg);border-left:3px solid var(--signal);border-radius:var(--radius);max-width:84ch}
+.dc-warn p{margin:0;font-size:15px;line-height:1.75}
+
+/* ---------- 試算台 ---------- */
+.dc-cp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 22px;align-items:end;margin-bottom:16px}
+.dc-cp input[type=range]{width:100%}
+.dc-presets{display:flex;flex-wrap:wrap;gap:6px}
+.dc-presets .btn{padding:6px 10px;font-size:13px;font-family:var(--mono)}
+.dc-presets .btn.is-on{background:var(--ink);border-color:var(--ink);color:var(--on-accent)}
+.dc-scope{margin-bottom:0}
+.dc-scope .case-tab{font-size:14px;padding:8px 14px}
+.dc-adv{margin-top:14px}
+.dc-adv-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 22px;padding-top:14px}
+.dc-adv-body .caption{grid-column:1/-1;margin-top:0}
+.dc-adv-body input[type=range]{width:100%}
+.linkish{background:none;border:0;padding:0 0 0 8px;color:var(--sea);text-decoration:underline;cursor:pointer;font-size:inherit}
+.linkish:hover{color:var(--signal)}
+
+.dc-status{margin:0 0 12px;font-size:14px;color:var(--muted);min-height:1.5em}
+.dc-status.is-busy::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--signal);animation:dcPulse .9s ease-in-out infinite alternate;vertical-align:1px}
+.dc-status.is-error{color:var(--signal);font-weight:600}
+@keyframes dcPulse{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dc-status.is-busy::before{animation:none}}
+
+.dc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule-soft);border:1px solid var(--rule-soft);border-radius:var(--radius);overflow:hidden}
+.dc-kpi{background:var(--card);padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dc-kpi-k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.dc-kpi b{font-family:var(--mono);font-size:27px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dc-kpi.is-good b{color:var(--ok)}
+.dc-kpi-s{font-size:12.5px;color:var(--muted);line-height:1.5}
+.dc-kpi-check{margin:10px 0 0;font-size:13.5px;color:var(--ink-soft)}
+.dc-kpi-check .ok{color:var(--ok);font-weight:600}
+.dc-kpi-check .no{color:var(--signal);font-weight:600}
+
+.dc-h{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--ink-soft);margin:22px 0 10px;letter-spacing:.02em}
+.dc-split-rows{display:grid;gap:8px}
+.dc-split-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center}
+.dc-split-row>span{font-size:13.5px;color:var(--ink-soft)}
+.dc-bar{display:flex;height:30px;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:var(--paper-2)}
+.dc-bar.sm{height:20px}
+.dc-seg{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;transition:flex-basis .35s ease}
+.dc-seg i{font-style:normal;font-family:var(--mono);font-size:12px;color:#fff;white-space:nowrap;padding:0 5px}
+.dc-bar.sm .dc-seg i{font-size:10.5px}
+.dc-seg.sA{background:var(--supA)}
+.dc-seg.sB{background:var(--supB)}
+.dc-seg.sC{background:var(--supC)}
+:root[data-theme="dark"] .dc-seg i{color:#10151E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dc-seg i{color:#10151E}}
+@media (prefers-reduced-motion:reduce){.dc-seg{transition:none}}
+.dc-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;font-size:13px;color:var(--ink-soft)}
+.dc-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* ---------- 逐項表 ---------- */
+.dc-table-wrap{overflow-x:auto;margin-top:14px}
+.dc-table{border-collapse:collapse;width:100%;min-width:720px;font-size:14.5px;background:var(--card)}
+.dc-table th,.dc-table td{border-bottom:1px solid var(--rule-soft);padding:8px 10px;text-align:left;vertical-align:middle}
+.dc-table thead th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+.dc-table .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-table tbody tr{cursor:pointer}
+.dc-table tbody tr:hover td{background:var(--paper)}
+.dc-table tbody tr.is-sel td{background:var(--sea-soft)}
+.dc-table tbody tr.is-sel td:first-child{box-shadow:inset 3px 0 0 var(--sea)}
+.dc-table td:first-child{min-width:170px}
+.dc-table td:first-child small{display:block;font-size:12px;color:var(--muted)}
+.dc-table td.bar-cell{width:26%}
+.dc-table .chg{font-size:11px;font-family:var(--mono);color:var(--signal);margin-left:6px}
+.dc-table .down{color:var(--ok)}
+.dc-table .up{color:var(--signal)}
+.dc-empty{color:var(--muted);font-size:14px;text-align:center;padding:18px}
+.dc-table tbody tr:focus-visible td{outline:none;background:var(--paper)}
+.dc-table tbody tr:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+
+/* ---------- 單項細節 ---------- */
+.dc-detail{margin-top:18px;border:1px solid var(--rule);border-top:3px solid var(--sea);border-radius:var(--radius);background:var(--card);padding:16px 18px 18px}
+.dc-detail h4{font-family:var(--serif);font-size:19px;margin:0 0 4px}
+.dc-detail .dc-sub{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.dc-offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dc-offer{border:1px solid var(--rule-soft);border-radius:var(--radius);padding:12px 14px;background:var(--paper);min-width:0}
+.dc-offer.is-best{border-color:var(--ok);box-shadow:inset 0 3px 0 var(--ok)}
+.dc-offer.is-out{opacity:.55}
+.dc-offer h5{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.dc-offer h5 i{display:inline-block;width:20px;height:20px;border-radius:3px;color:#fff;font-style:normal;font-family:var(--mono);font-size:12px;text-align:center;line-height:20px}
+.dc-offer dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:13.5px}
+.dc-offer dt{color:var(--muted)}
+.dc-offer dd{margin:0;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.dc-offer dd.em{font-weight:700;color:var(--ink)}
+.dc-offer .dc-qty{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--rule);font-size:13.5px;display:flex;justify-content:space-between;gap:8px}
+.dc-offer .dc-qty b{font-family:var(--mono)}
+.dc-tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;border:1px solid currentColor;border-radius:2px;padding:0 5px;color:var(--ok)}
+.dc-tag.warn{color:var(--signal)}
+.dc-why{margin:14px 0 0;font-size:15px;line-height:1.8;background:var(--paper-2);border-radius:var(--radius);padding:10px 14px}
+
+/* ---------- 運輸段 ---------- */
+.dc-routes{display:grid;gap:14px;margin-top:18px}
+.dc-route{border:1px solid var(--rule);border-radius:var(--radius);background:var(--card);padding:14px 16px}
+.dc-route h4{margin:0 0 10px;font-size:15.5px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.dc-route h4 em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dc-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.dc-leg{flex:1 1 150px;border:1px solid var(--rule-soft);border-left:4px solid var(--road);border-radius:3px;padding:7px 10px;background:var(--paper);min-width:0}
+.dc-leg.sea{border-left-color:var(--sea)}
+.dc-leg.rail{border-left-color:var(--rail)}
+.dc-leg.hub{border-left-color:var(--hub);flex:0 1 130px}
+.dc-leg b{display:block;font-size:13.5px}
+.dc-leg code{display:block;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);white-space:normal;word-break:break-word}
+.dc-leg span{display:block;font-family:var(--mono);font-size:13px;color:var(--ink);margin-top:2px}
+.dc-route-tot{margin:10px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.dc-route-tot b{font-family:var(--mono)}
+.dc-factors{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 0}
+.dc-factor{border-left:3px solid var(--road);padding:4px 0 4px 10px}
+.dc-factor.sea{border-left-color:var(--sea)}
+.dc-factor.rail{border-left-color:var(--rail)}
+.dc-factor.hub{border-left-color:var(--hub)}
+.dc-factor b{display:block;font-family:var(--mono);font-size:17px}
+.dc-factor span{font-size:13px;color:var(--muted)}
+
+/* ---------- 算法 ---------- */
+.dc-formula{font-family:var(--mono);font-size:14.5px;background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--signal);border-radius:var(--radius);padding:12px 14px;max-width:none;overflow-x:auto}
+.dc-rules{min-width:0}
+.dc-rules tbody th{width:130px;white-space:nowrap}
+.dc-list{margin:0;padding-left:1.2em;max-width:80ch}
+.dc-list li{margin:0 0 8px;font-size:15.5px}
+
+/* ---------- 響應式 ---------- */
+@media (max-width:1000px){
+  .dc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dc-offers{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .dc-flow{grid-template-columns:1fr}
+  .dc-cp{grid-template-columns:1fr}
+  .dc-kpi b{font-size:22px}
+  .dc-split-row{grid-template-columns:1fr;gap:4px}
+}

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>延伸展區｜低碳採購試算：從算對到選對</title>
+<meta name="description" content="把 ISO 14083 運輸鏈算法放進採購決策：13 種汽車零件、3 家模擬供應商，拉動內部碳價，看最佳化模型怎麼重新分配訂單，以及排放與成本各變多少。">
+<link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
+<link rel="stylesheet" href="./assets/styles.css?v=20261205a">
+<link rel="stylesheet" href="./assets/decision.css?v=20261205a">
+<script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
+try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+
+<div class="noscript-note">
+  這一頁的試算台需要 <strong>JavaScript</strong>。沒有開啟 JavaScript 時，下面的說明、算法與資料限制仍然可以閱讀。
+</div>
+
+<div class="topbar" role="banner">
+  <div class="topbar-inner">
+    <a class="brand" href="./index.html">
+      <img class="brand-mark" src="./assets/img/logo-mark.svg" alt="" width="34" height="34">
+      <span class="brand-txt"><b>642拾4，83也是2拾4</b><em>從 ISO 14064 到 14083</em></span>
+    </a>
+    <nav class="topnav" aria-label="快速導覽">
+      <a href="./index.html">← 回展覽</a>
+      <a href="#lab">試算台</a>
+      <a href="#legs">運輸段</a>
+      <a href="#method">算法與限制</a>
+    </nav>
+    <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false" aria-label="深色模式" title="切換深色／淺色">
+      <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+      <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg>
+      <span class="theme-txt">深色</span>
+    </button>
+  </div>
+</div>
+
+<div class="shell solo">
+  <main id="main">
+
+    <!-- ============ 入口 ============ -->
+    <section id="top" class="entry" aria-labelledby="dcTitle">
+      <p class="kicker" style="text-transform:none">延伸展區｜碳路領航 低碳採購試算</p>
+      <h1 id="dcTitle">運輸鏈算出來了，<br>下一步：這批零件該跟誰買？</h1>
+      <p class="lede">
+        前面的展區教你把一批貨的運輸鏈拆成 TCE、一段一段算排放。這一頁把同一套算法放進<strong>採購</strong>：
+        13 種汽車零件、3 家候選供應商，每家的材料不同、運輸路線也不同。
+        你來決定「每噸碳算多少錢」（內部碳價），最佳化模型會在價格、品質、在地比例與供應限制之下，重新分配訂單。
+      </p>
+
+      <ol class="dc-flow" aria-label="三個步驟">
+        <li><b>看懂</b><span>運輸鏈怎麼拆成 TCE</span><a href="./index.html#s4">展區 04 →</a></li>
+        <li><b>算對</b><span>材料＋運輸，每件零件排多少</span><a href="#legs">本頁 運輸段 →</a></li>
+        <li class="is-here"><b>選對</b><span>碳排放進成本，訂單怎麼分</span><a href="#lab">本頁 試算台 →</a></li>
+      </ol>
+
+      <div class="dc-warn">
+        <p><strong>這是模擬案例，不是任何公司的真實資料。</strong>
+        供應商為匿名的 A／B／C，需求、價格、材料清單（BOM）與路線距離都是模擬值；排放係數為 IPCC AR5 GWP100 公開代理值，
+        不是供應商的產品碳足跡，也未經第三方查證。用來理解「碳價怎麼改變採購」，不能拿來做正式盤查或比較聲明。</p>
+      </div>
+    </section>
+
+    <!-- ============ 試算台 ============ -->
+    <section id="lab" class="exhibit" aria-labelledby="labTitle">
+      <header class="label">
+        <p class="no">延伸 01</p>
+        <h2 id="labTitle">拉動內部碳價，看訂單往哪裡移</h2>
+        <p class="why">問題：每噸碳要算多少錢，採購才會換供應商？換了之後，排放少多少、成本多多少？</p>
+        <p class="goal"><b>看完你會知道</b>碳價怎麼進入採購成本、哪些零件最先換手，以及為什麼不會全部改向最低碳的那一家買。</p>
+      </header>
+      <div class="body">
+
+        <div class="sandbox dc-lab" id="dcLab">
+          <div class="sb-ctrl">
+            <div class="dc-cp">
+              <div class="slider">
+                <label for="cp">內部碳價：<output id="cpOut">2,600</output> 元／t CO₂e</label>
+                <input id="cp" type="range" min="0" max="4000" step="100" value="2600">
+              </div>
+              <div class="dc-presets" role="group" aria-label="常用碳價">
+                <button type="button" class="btn ghost" data-cp="0">0（只看價格）</button>
+                <button type="button" class="btn ghost" data-cp="1500">1,500</button>
+                <button type="button" class="btn ghost" data-cp="2600">2,600（預設）</button>
+                <button type="button" class="btn ghost" data-cp="4000">4,000</button>
+              </div>
+            </div>
+
+            <fieldset class="sb-mode dc-scope">
+              <legend>採購情境</legend>
+              <div class="sb-modes" role="group" aria-label="採購情境">
+                <button type="button" class="case-tab is-on" data-scope="parts" aria-pressed="true">汽車零件｜13 種、28,000 件</button>
+                <button type="button" class="case-tab" data-scope="raw" aria-pressed="false">原物料｜鋼材、鋁材 18,000 kg</button>
+              </div>
+            </fieldset>
+
+            <details class="more dc-adv">
+              <summary>進階：改採購限制（預設值與計算組相同）</summary>
+              <div class="more-body dc-adv-body">
+                <div class="slider">
+                  <label for="gamma">單一來源上限：<output id="gammaOut">60</output>%</label>
+                  <input id="gamma" type="range" min="40" max="100" step="5" value="60">
+                </div>
+                <div class="slider">
+                  <label for="localMin">在地（台灣）供應下限：<output id="localMinOut">40</output>%</label>
+                  <input id="localMin" type="range" min="0" max="80" step="5" value="40">
+                </div>
+                <div class="slider">
+                  <label for="maxSup">合作家數上限：<output id="maxSupOut">3</output> 家</label>
+                  <input id="maxSup" type="range" min="1" max="3" step="1" value="3">
+                </div>
+                <div class="slider">
+                  <label for="minQ">品質門檻：<output id="minQOut">80</output> 分</label>
+                  <input id="minQ" type="range" min="70" max="95" step="1" value="80">
+                </div>
+                <p class="caption">每次調整都會用同一組限制重算兩次：碳價 0 的「基準」與你選的碳價，再比較兩者。<button type="button" class="linkish" id="resetAdv">恢復預設</button></p>
+              </div>
+            </details>
+          </div>
+
+          <div class="sb-out">
+            <p class="dc-status" id="dcStatus" role="status" aria-live="polite">正在載入求解器…</p>
+
+            <div class="dc-kpis" id="dcKpis" hidden>
+              <div class="dc-kpi">
+                <span class="dc-kpi-k">材料＋運輸排放</span>
+                <b id="kCarbon">—</b>
+                <span class="dc-kpi-s" id="kCarbonS"></span>
+              </div>
+              <div class="dc-kpi is-good">
+                <span class="dc-kpi-k">減碳率</span>
+                <b id="kRed">—</b>
+                <span class="dc-kpi-s" id="kRedS"></span>
+              </div>
+              <div class="dc-kpi">
+                <span class="dc-kpi-k">純採購金額</span>
+                <b id="kPur">—</b>
+                <span class="dc-kpi-s" id="kPurS"></span>
+              </div>
+              <div class="dc-kpi">
+                <span class="dc-kpi-k">含固定合作費</span>
+                <b id="kCost">—</b>
+                <span class="dc-kpi-s" id="kCostS"></span>
+              </div>
+            </div>
+            <p class="dc-kpi-check" id="dcCheck" hidden></p>
+
+            <div class="dc-split" id="dcSplit" hidden>
+              <h3 class="dc-h">訂單分給誰（全部品項合計）</h3>
+              <div class="dc-split-rows" id="dcSplitRows"></div>
+              <p class="dc-legend" id="dcLegend"></p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub">逐項看：哪些零件換了供應商？</h3>
+        <p>點任一列，下方會列出三家的單價、材料排放、運輸排放，以及加上碳價之後的「含碳單價」。模型比的就是含碳單價，再加上各種限制。</p>
+        <div class="dc-table-wrap">
+          <table class="dc-table" id="dcTable">
+            <thead>
+              <tr><th scope="col">品項</th><th scope="col" class="num">需求</th><th scope="col">碳價 0（基準）</th><th scope="col">目前碳價</th><th scope="col" class="num">排放變化</th></tr>
+            </thead>
+            <tbody id="dcTbody"><tr><td colspan="5" class="dc-empty">試算完成後顯示</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="dc-detail" id="dcDetail" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============ 運輸段 ============ -->
+    <section id="legs" class="exhibit" aria-labelledby="legsTitle">
+      <header class="label">
+        <p class="no">延伸 02</p>
+        <h2 id="legsTitle">運輸那一段，就是展區 04 的 TCE</h2>
+        <p class="why">問題：上面表格裡的「運輸排放」是怎麼來的？</p>
+        <p class="goal"><b>看完你會知道</b>每家供應商的運輸鏈怎麼拆段、每段怎麼算，以及為什麼換一套係數，數字就跟展區 06 不一樣。</p>
+      </header>
+      <div class="body">
+        <p>
+          做法和展區 04、06 一樣：運輸段＝<strong>重量（t）× 距離（km）× 排放強度</strong>，轉運站＝<strong>重量（t）× 轉運強度</strong>，各段加總。
+          差別在於這裡是「每買一件零件」要分攤多少，所以重量用的是<strong>單件出貨重量</strong>。
+          下面跟著上方表格目前選的品項：<b id="legsPart">—</b>。
+        </p>
+        <div class="dc-routes" id="dcRoutes"><p class="dc-empty">試算資料載入後顯示</p></div>
+
+        <h3 class="sub">為什麼這裡的公路係數和展區 06 不一樣？</h3>
+        <div class="dc-factors" id="dcFactors"></div>
+        <div class="note">
+          <p>
+            展區 06 的案例 A 用的是指南示範值（公路 0.150 kg CO₂e/tkm）；這裡用的是澳洲 AusLCI 的公開代理值（公路 0.10），而且<strong>含車輛與基礎設施</strong>，不是嚴格的 ISO 14083 邊界。
+            同一條 6,500 tkm 的路線，用這套係數算：拆開運輸鏈 <strong>374.1</strong> kg CO₂e、全程套公路 <strong>650.0</strong> kg CO₂e，差 42%；
+            展區 06 用指南係數則是 318.3 對 975.0，差 67%。<br>
+            <strong>算法一樣、係數來源不同，數字就不同</strong>——這就是為什麼比較供應商之前，要先統一計算口徑。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 算法與限制 ============ -->
+    <section id="method" class="exhibit" aria-labelledby="methodTitle">
+      <header class="label">
+        <p class="no">延伸 03</p>
+        <h2 id="methodTitle">這個試算怎麼算、能信到哪裡</h2>
+        <p class="why">問題：「最佳化」是 AI 在猜嗎？結果可以拿去用嗎？</p>
+      </header>
+      <div class="body">
+        <h3 class="sub">一條目標、七條限制</h3>
+        <p>
+          這裡用的是<strong>混合整數線性規劃（MILP）</strong>，不是生成式 AI：求解器在所有符合限制的訂單組合裡，找出總成本最低的那一個，同樣的輸入每次都得到同樣的答案。
+        </p>
+        <p class="dc-formula">最小化　固定合作費 ＋ Σ［單價 ＋ 碳價 ×（材料排放＋運輸排放）÷ 1000］× 訂購量</p>
+        <div class="dc-table-wrap">
+          <table class="compare dc-rules">
+            <thead><tr><th scope="col">限制</th><th scope="col">規則（括號內為預設值）</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">需求</th><td>每個品項的訂購量加總剛好等於需求量。</td></tr>
+              <tr><th scope="row">單一來源</th><td>向同一家買同一品項，不超過需求的一定比例（60%），也不超過該家產能。</td></tr>
+              <tr><th scope="row">最小訂購量</th><td>要嘛不買，要嘛至少買到 MOQ。</td></tr>
+              <tr><th scope="row">固定合作費</th><td>只要向某家買任何東西，就付一次該家的固定費。</td></tr>
+              <tr><th scope="row">合作家數</th><td>啟用的供應商不超過上限（3 家）。</td></tr>
+              <tr><th scope="row">在地比例</th><td>每個品項向台灣供應商（B、C）買的量，至少占需求的一定比例（40%）。</td></tr>
+              <tr><th scope="row">品質門檻</th><td>品質分數低於門檻（80）的報價，直接不進模型。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption">「減碳至少 10%、成本增幅不超過 3%」是計算組挑選預設碳價 2,600 元的判斷標準，<strong>不是</strong>模型的限制式；換一組限制或資料，不保證達標。</p>
+
+        <h3 class="sub">資料與求解器</h3>
+        <ul class="dc-list">
+          <li><strong>資料版本：</strong><span id="metaVer">碳路領航計算組 v3.0（AR5）</span>；15 個品項（13 種零件＋2 種原物料）、45 組候選報價、3 家匿名供應商。</li>
+          <li><strong>計算邊界：</strong><span id="metaBoundary">只算所列材料代理與上游物流，不含完整零件製程、損耗與未列材料；原物料與零件分開求解。</span></li>
+          <li><strong>運輸係數：</strong>AusLCI v1.42（AFGC 2025 公開表格），含資本設備與基礎設施；轉運站為柴油耗用假設（0.35 L/t），非港口實測。</li>
+          <li><strong>求解器：</strong>在你的瀏覽器裡用 glpk.js（GLPK）即時求解，不連任何伺服器。計算組用 Python（SciPy／HiGHS）求出的碳價 0 與 2,600 兩組結果，和這裡的 GLPK 在同一份資料上比對，訂單分配、成本與排放完全一致。</li>
+          <li><strong>不能這樣用：</strong>不能當成產品碳足跡、不能拿來做供應商之間的正式比較聲明，也不是政府碳費或企業定價建議。</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="foot-team">
+        <div>
+          <p class="foot-team-name">臺中科大 AIBILA Lab.</p>
+        </div>
+      </div>
+      <p>計算模型與資料：碳路領航計算組 v3.0（AR5）｜求解器：<a href="https://github.com/jvail/glpk.js">glpk.js</a> 4.0.2（GPL-3.0，原檔未修改）<br>純靜態網頁・試算在瀏覽器內完成・無追蹤、無登入、無資料庫</p>
+    </footer>
+  </main>
+</div>
+
+<script type="module" src="./assets/decision.js?v=20261205a"></script>
+<script>
+/* 直接點開本機檔案（file://）時，瀏覽器不會執行模組，試算台就不會啟動；給一句看得懂的提示 */
+setTimeout(function () {
+  if (window.__dcBoot) { return; }
+  var s = document.getElementById("dcStatus");
+  if (!s) { return; }
+  s.textContent = location.protocol === "file:"
+    ? "試算台沒有啟動：這一頁要用網址開啟（GitHub Pages，或在資料夾執行 python -m http.server 後開 http://localhost:8000/decision.html）。直接點開檔案時，瀏覽器會擋下試算程式。"
+    : "試算台沒有啟動：瀏覽器可能不支援 JavaScript 模組，或程式被擋下。下方的算法與資料說明仍可閱讀。";
+  s.className = "dc-status is-error";
+}, 4000);
+</script>
+</body>
+</html>

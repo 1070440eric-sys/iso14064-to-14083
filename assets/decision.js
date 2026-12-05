@@ -1,0 +1,384 @@
+/* 延伸展區：低碳採購試算
+   - 計算：assets/calc/calculation.mjs（碳路領航計算組 v3.0，原檔未改）
+   - 資料：assets/calc/automotive.json（同版本唯一正式輸入）
+   - 求解：assets/vendor/glpk/glpk.js（glpk.js 4.0.2，GPL-3.0，原檔未改），在瀏覽器內執行
+   這支檔案只負責介面：讀資料、呼叫求解、把結果畫出來。 */
+import { buildModel, solveWithGLPK, transport } from "./calc/calculation.mjs";
+
+window.__dcBoot = true;
+
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+var DEF = { gamma: 60, local_min: 40, max_suppliers: 3, min_quality: 80 };
+var state = { cp: 2600, scope: "parts", gamma: 60, local_min: 40, max_suppliers: 3, min_quality: 80, part: { parts: "P06", raw: "R02" } };
+var data = null, glpk = null;
+var last = null; // 最近一次成功的試算結果
+
+var SUP_NOTE = { A: "海運進口", B: "在地", C: "在地" };
+var MODE = { road: "公路", rail: "鐵路", sea: "海運", hub: "轉運" };
+
+function nf(n, d) { d = d || 0; return Number(n).toLocaleString("zh-TW", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function signed(x, d) { var s = x > 0 ? "+" : x < 0 ? "−" : "±"; return s + nf(Math.abs(x), d); }
+function pctSigned(x) { return signed(x * 100, 2) + "%"; }
+function wan(n) { return nf(n / 10000, 2); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function unitOf(scope) { return scope === "parts" ? "件" : "kg"; }
+function cfgOf() { return { gamma: state.gamma / 100, local_min: state.local_min / 100, max_suppliers: state.max_suppliers, min_quality: state.min_quality }; }
+
+function setStatus(msg, kind) {
+  var el = $("#dcStatus");
+  el.textContent = msg;
+  el.className = "dc-status" + (kind ? " is-" + kind : "");
+}
+
+/* ---------- 深色／淺色（與首頁同一套邏輯、同一個 localStorage 鍵） ---------- */
+function themeToggle() {
+  var btn = document.getElementById("themeBtn");
+  if (!btn) { return; }
+  var html = document.documentElement;
+  var sys = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function isDark() { var t = html.getAttribute("data-theme"); return t ? t === "dark" : !!(sys && sys.matches); }
+  function sync() {
+    var d = isDark();
+    btn.setAttribute("aria-pressed", d ? "true" : "false");
+    btn.querySelector(".theme-txt").textContent = d ? "淺色" : "深色";
+    btn.setAttribute("aria-label", d ? "切換成淺色模式" : "切換成深色模式");
+  }
+  btn.addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    sync();
+  });
+  if (sys && sys.addEventListener) { sys.addEventListener("change", sync); }
+  sync();
+}
+
+/* ---------- 求解：一次只送一個給 worker，結果依參數快取 ---------- */
+var queue = Promise.resolve();
+var cache = new Map();
+function solve(cp, scope, cfg) {
+  var key = JSON.stringify([scope, cp, cfg]);
+  if (cache.has(key)) { return cache.get(key); }
+  var p = queue.then(function () { return solveWithGLPK(glpk, data, cp, scope, cfg); });
+  queue = p.catch(function () {});
+  cache.set(key, p);
+  p.catch(function () { cache.delete(key); });
+  return p;
+}
+
+var runSeq = 0, timer = 0;
+function schedule() { clearTimeout(timer); timer = setTimeout(run, 90); }
+
+async function run() {
+  var my = ++runSeq;
+  var cp = state.cp, scope = state.scope, cfg = cfgOf();
+  setStatus("求解中…", "busy");
+  var t0 = performance.now(), base, opt;
+  try {
+    base = await solve(0, scope, cfg);
+    opt = cp === 0 ? base : await solve(cp, scope, cfg);
+  } catch (e) {
+    if (my === runSeq) { setStatus("求解時發生錯誤：" + e.message, "error"); }
+    console.error(e);
+    return;
+  }
+  if (my !== runSeq) { return; }
+  if (base.status !== "optimal" || opt.status !== "optimal") { renderInfeasible(); return; }
+  if (base.violations.length || opt.violations.length) {
+    setStatus("求解結果沒有通過限制檢查（" + base.violations.concat(opt.violations).slice(0, 3).join("、") + "），請回報計算組。", "error");
+    return;
+  }
+  var model = buildModel(data, cp, scope, cfg);
+  last = { cp: cp, scope: scope, cfg: cfg, base: base, opt: opt, model: model };
+  var ms = Math.max(1, Math.round(performance.now() - t0));
+  setStatus("碳價 " + nf(cp) + " 元／t CO₂e：已在你的瀏覽器裡求得最佳解（GLPK，約 " + nf(ms) + " ms）。比較對象是同一組限制、碳價 0 的基準。", "");
+  renderKpis();
+  renderSplit();
+  renderTable();
+  renderDetail();
+  renderLegs();
+}
+
+function renderInfeasible() {
+  last = null;
+  setStatus("在這組限制下找不到可行的訂單分配。常見原因：合作家數太少，但同一家又不能超過單一來源上限；或在地比例太高。請放寬「進階」裡的限制。", "error");
+  $("#dcKpis").hidden = true; $("#dcCheck").hidden = true; $("#dcSplit").hidden = true; $("#dcDetail").hidden = true;
+  $("#dcTbody").innerHTML = '<tr><td colspan="5" class="dc-empty">這組限制沒有可行解</td></tr>';
+}
+
+/* ---------- KPI ---------- */
+function renderKpis() {
+  var b = last.base, o = last.opt;
+  var red = (b.carbon_kg - o.carbon_kg) / b.carbon_kg;
+  var pur = (o.purchase_cost - b.purchase_cost) / b.purchase_cost;
+  var cost = (o.cost - b.cost) / b.cost;
+  $("#kCarbon").textContent = nf(o.carbon_kg / 1000, 2) + " t";
+  $("#kCarbonS").textContent = "碳價 0：" + nf(b.carbon_kg / 1000, 2) + " t｜運輸段 " + nf(o.transport_kg / 1000, 2) + " t（碳價 0：" + nf(b.transport_kg / 1000, 2) + " t）";
+  $("#kRed").textContent = nf(red * 100, 2) + "%";
+  $("#kRedS").textContent = "少排 " + nf((b.carbon_kg - o.carbon_kg) / 1000, 2) + " t CO₂e";
+  $("#kPur").textContent = pctSigned(pur);
+  $("#kPurS").textContent = wan(b.purchase_cost) + " → " + wan(o.purchase_cost) + " 萬元（單價 × 數量）";
+  $("#kCost").textContent = pctSigned(cost);
+  $("#kCostS").textContent = wan(b.cost) + " → " + wan(o.cost) + " 萬元（加上啟用供應商的固定費）";
+  $("#dcKpis").hidden = false;
+
+  var chk = $("#dcCheck");
+  if (last.cp === 0) {
+    chk.innerHTML = "碳價 0 就是基準：只看價格，再加上各種限制。往右拉碳價，看訂單怎麼移動。";
+  } else {
+    var okR = red >= 0.10, okC = pur <= 0.03 && cost <= 0.03;
+    chk.innerHTML = "模擬 KPI：減碳 ≥ 10% " + (okR ? '<span class="ok">達到</span>' : '<span class="no">未達</span>') +
+      "；兩種成本增幅 ≤ 3% " + (okC ? '<span class="ok">達到</span>' : '<span class="no">超過</span>') +
+      "。內部碳成本 " + wan(o.carbon_cost) + " 萬元只用來比較方案，不是實際要付的錢。";
+  }
+  chk.hidden = false;
+}
+
+/* ---------- 供應商合計 ---------- */
+function offerById() {
+  var m = {};
+  data.offers.forEach(function (o) { m[o.id] = o; });
+  return m;
+}
+function sumBySupplier(alloc) {
+  var by = {}, ob = offerById();
+  data.suppliers.forEach(function (s) { by[s.id] = 0; });
+  Object.keys(alloc).forEach(function (id) { by[ob[id].supplier] += alloc[id]; });
+  return by;
+}
+function barHTML(by, total, small) {
+  var html = '<div class="dc-bar' + (small ? " sm" : "") + '" role="img" aria-label="' +
+    data.suppliers.map(function (s) { return s.id + " " + nf(by[s.id]); }).join("，") + '">';
+  data.suppliers.forEach(function (s) {
+    var share = total ? by[s.id] / total : 0;
+    if (share <= 0) { return; }
+    var txt = small ? (share >= 0.18 ? s.id + " " + Math.round(share * 100) + "%" : s.id) : (share >= 0.2 ? s.id + "  " + nf(by[s.id]) + "（" + Math.round(share * 100) + "%）" : s.id + " " + Math.round(share * 100) + "%");
+    html += '<span class="dc-seg s' + s.id + '" style="flex-basis:' + (share * 100).toFixed(3) + '%"><i>' + esc(txt) + "</i></span>";
+  });
+  return html + "</div>";
+}
+function renderSplit() {
+  var u = unitOf(last.scope);
+  var bb = sumBySupplier(last.base.allocation), oo = sumBySupplier(last.opt.allocation);
+  var tot = Object.keys(bb).reduce(function (s, k) { return s + bb[k]; }, 0);
+  $("#dcSplitRows").innerHTML =
+    '<div class="dc-split-row"><span>碳價 0</span>' + barHTML(bb, tot) + "</div>" +
+    '<div class="dc-split-row"><span>碳價 ' + nf(last.cp) + "</span>" + barHTML(oo, tot) + "</div>";
+  $("#dcLegend").innerHTML = data.suppliers.map(function (s) {
+    return '<span><i style="background:var(--sup' + s.id + ')"></i>' + esc(s.id) + "｜" + esc(s.region) + "（" + SUP_NOTE[s.id] + "）・固定費 " + nf(s.fixed) + " 元</span>";
+  }).join("") + "<span>單位：" + u + "</span>";
+  $("#dcSplit").hidden = false;
+}
+
+/* ---------- 逐項表 ---------- */
+function partsInScope() { return data.parts.filter(function (p) { return p.scope === last.scope; }); }
+function perPart(alloc, partId) {
+  var by = {};
+  data.suppliers.forEach(function (s) { by[s.id] = 0; });
+  last.model.offers.forEach(function (o) { if (o.part === partId) { by[o.supplier] += alloc[o.id] || 0; } });
+  return by;
+}
+function carbonDelta(partId) {
+  return last.model.offers.reduce(function (s, o) {
+    if (o.part !== partId) { return s; }
+    return s + ((last.opt.allocation[o.id] || 0) - (last.base.allocation[o.id] || 0)) * (o.e + o.t);
+  }, 0);
+}
+function renderTable() {
+  var u = unitOf(last.scope), sel = state.part[last.scope];
+  var rows = partsInScope().map(function (p) {
+    var b = perPart(last.base.allocation, p.id), o = perPart(last.opt.allocation, p.id);
+    var changed = data.suppliers.some(function (s) { return b[s.id] !== o[s.id]; });
+    var d = carbonDelta(p.id);
+    var dTxt = Math.abs(d) < 0.5 ? "—" : signed(d, 0) + " kg";
+    return '<tr tabindex="0" data-part="' + p.id + '"' + (p.id === sel ? ' class="is-sel" aria-selected="true"' : "") + ">" +
+      "<td>" + esc(p.name) + (changed ? '<span class="chg">換手</span>' : "") + "<small>" + esc(p.id) + "・" + esc(p.category) + "</small></td>" +
+      '<td class="num">' + nf(p.demand) + " " + u + "</td>" +
+      '<td class="bar-cell">' + barHTML(b, p.demand, true) + "</td>" +
+      '<td class="bar-cell">' + barHTML(o, p.demand, true) + "</td>" +
+      '<td class="num ' + (d < -0.5 ? "down" : d > 0.5 ? "up" : "") + '">' + dTxt + "</td></tr>";
+  });
+  $("#dcTbody").innerHTML = rows.join("");
+}
+function selectPart(id) {
+  state.part[state.scope] = id;
+  $$("#dcTbody tr").forEach(function (tr) {
+    var on = tr.getAttribute("data-part") === id;
+    tr.classList.toggle("is-sel", on);
+    if (on) { tr.setAttribute("aria-selected", "true"); } else { tr.removeAttribute("aria-selected"); }
+  });
+  renderDetail();
+  renderLegs();
+}
+
+/* ---------- 單項細節：比含碳單價 ---------- */
+function renderDetail() {
+  var pid = state.part[last.scope];
+  var part = data.parts.find(function (p) { return p.id === pid; });
+  if (!part) { $("#dcDetail").hidden = true; return; }
+  var u = unitOf(last.scope), cp = last.cp, gamma = last.cfg.gamma;
+  var inModel = {};
+  last.model.offers.forEach(function (o) { inModel[o.id] = o; });
+  var all = data.offers.filter(function (o) { return o.part === pid; });
+  var live = all.filter(function (o) { return inModel[o.id]; }).map(function (o) {
+    var m = inModel[o.id];
+    return { id: o.id, s: o.supplier, price: o.price, e: m.e, t: m.t, cpp: o.price + cp * (m.e + m.t) / 1000,
+      ub: Math.min(o.capacity, Math.floor(gamma * part.demand + 1e-9)), moq: o.moq, cap: o.capacity,
+      b: last.base.allocation[o.id] || 0, x: last.opt.allocation[o.id] || 0 };
+  });
+  var best = live.slice().sort(function (a, b) { return a.cpp - b.cpp; })[0];
+  var cheap = live.slice().sort(function (a, b) { return a.price - b.price; })[0];
+  var green = live.slice().sort(function (a, b) { return (a.e + a.t) - (b.e + b.t); })[0];
+
+  var cards = all.map(function (o) {
+    var L = live.find(function (x) { return x.id === o.id; });
+    var sup = data.suppliers.find(function (s) { return s.id === o.supplier; });
+    var head = '<h5><i style="background:var(--sup' + o.supplier + ')">' + o.supplier + "</i>" + esc(sup.region) +
+      (L && best && L.id === best.id && cp > 0 ? ' <span class="dc-tag">含碳單價最低</span>' : "") + "</h5>";
+    if (!L) {
+      return '<div class="dc-offer is-out">' + head + '<p class="caption" style="margin-top:0">品質 ' + o.quality +
+        " 分，低於門檻 " + last.cfg.min_quality + " 分，<strong>不進模型</strong>。</p></div>";
+    }
+    return '<div class="dc-offer' + (best && L.id === best.id && cp > 0 ? " is-best" : "") + '">' + head + "<dl>" +
+      "<dt>單價</dt><dd>" + nf(L.price, 1) + " 元</dd>" +
+      "<dt>材料排放</dt><dd>" + nf(L.e, 3) + " kg</dd>" +
+      "<dt>運輸排放</dt><dd>" + nf(L.t, 4) + " kg</dd>" +
+      "<dt>碳成本</dt><dd>" + nf(cp * (L.e + L.t) / 1000, 2) + " 元</dd>" +
+      '<dt>含碳單價</dt><dd class="em">' + nf(L.cpp, 2) + " 元</dd>" +
+      "<dt>MOQ／可買上限</dt><dd>" + nf(L.moq) + "／" + nf(L.ub) + "</dd></dl>" +
+      '<p class="dc-qty"><span>碳價 0：<b>' + nf(L.b) + "</b></span><span>現在：<b>" + nf(L.x) + "</b> " + u + "</span></p></div>";
+  }).join("");
+
+  var name = function (L) { return L.s; };
+  var why = "";
+  if (live.length) {
+    why = "只看單價，<strong>" + name(cheap) + "</strong> 最便宜（" + nf(cheap.price, 1) + " 元）；材料＋運輸排放最低的是 <strong>" + name(green) +
+      "</strong>（" + nf(green.e + green.t, 2) + " kg/" + u + "）。";
+    if (cp > 0) {
+      why += "碳價 " + nf(cp) + " 元時，含碳單價最低的是 <strong>" + name(best) + "</strong>（" + nf(best.cpp, 2) + " 元）。";
+    }
+    var res = live.filter(function (L) { return L.x > 0; }).map(function (L) { return L.s + " " + nf(L.x); });
+    why += "<br>模型的分配：" + (res.length ? res.join("、") : "—") + " " + u + "。同一家最多 " + Math.round(gamma * 100) +
+      "%、台灣供應至少 " + Math.round(last.cfg.local_min * 100) + "%，再加上 MOQ 和要不要多付一家的固定合作費，所以通常不會全押同一家。";
+  }
+  var el = $("#dcDetail");
+  el.innerHTML = "<h4>" + esc(part.name) + "（" + esc(part.id) + "）</h4>" +
+    '<p class="dc-sub">需求 ' + nf(part.demand) + " " + u + "・" + esc(part.limitation || "") + "・含碳單價＝單價＋碳價 ×（材料＋運輸排放）÷ 1000</p>" +
+    '<div class="dc-offers">' + cards + "</div>" + (why ? '<p class="dc-why">' + why + "</p>" : "");
+  el.hidden = false;
+}
+
+/* ---------- 運輸段：把每家路線拆成 TCE ---------- */
+function renderLegs() {
+  var pid = state.part[last.scope];
+  var part = data.parts.find(function (p) { return p.id === pid; });
+  if (!part) { return; }
+  var u = unitOf(last.scope), f = data.factors;
+  $("#legsPart").textContent = part.name + "（" + part.id + "）";
+  var html = data.offers.filter(function (o) { return o.part === pid; }).map(function (o) {
+    var sup = data.suppliers.find(function (s) { return s.id === o.supplier; });
+    var route = data.routes[o.route], w = o.shipment_weight_kg / 1000;
+    var legs = route.map(function (r) {
+      var v, expr;
+      if (r.kind === "leg") {
+        v = w * r.distance_km * f[r.factor].value;
+        expr = nf(w, 3) + " t × " + nf(r.distance_km) + " km × " + f[r.factor].value;
+      } else {
+        v = w * f[r.factor].value;
+        expr = nf(w, 3) + " t × " + f[r.factor].value;
+      }
+      return '<div class="dc-leg ' + r.factor + '"><b>' + esc(MODE[r.factor] || r.factor) + "｜" + esc(r.name) + "</b><code>" + expr + "</code><span>" + nf(v, 4) + " kg</span></div>";
+    }).join("");
+    var t = transport(o.shipment_weight_kg, route, f);
+    var e = o.bom.reduce(function (s, b) { return s + b.mass_kg * f[b.factor].value; }, 0);
+    return '<div class="dc-route"><h4><span style="color:var(--sup' + o.supplier + ')">供應商 ' + o.supplier + "</span>" + esc(sup.region) +
+      "<em>路線 " + esc(o.route) + "・單件出貨重 " + nf(o.shipment_weight_kg, 2) + " kg</em></h4>" +
+      '<div class="dc-chain">' + legs + "</div>" +
+      '<p class="dc-route-tot"><span>運輸合計 <b>' + nf(t, 4) + "</b> kg CO₂e/" + u + "</span><span>材料 <b>" + nf(e, 3) +
+      "</b> kg</span><span>運輸占這件的 <b>" + nf(t / (t + e) * 100, 2) + "%</b></span></p></div>";
+  }).join("");
+  $("#dcRoutes").innerHTML = html +
+    '<p class="caption">這個案例裡運輸只占總排放的一小部分，排放差異主要來自材料（原生或再生）。但跨海進口那條鏈有兩次轉運，即使距離不計，轉運站仍有排放，這點和展區 04 一樣。</p>';
+}
+
+/* ---------- 係數與資料說明 ---------- */
+function renderFactors() {
+  var f = data.factors;
+  $("#dcFactors").innerHTML = ["road", "rail", "sea", "hub"].map(function (k) {
+    return '<div class="dc-factor ' + k + '"><b>' + f[k].value + "</b><span>" + esc(f[k].unit) + "・" + esc(f[k].name) + "</span></div>";
+  }).join("");
+  if (data.meta) {
+    $("#metaVer").textContent = "碳路領航計算組 v" + String(data.meta.version).split("-")[0] + "（" + data.meta.gwp_version + " GWP" + data.meta.gwp_horizon_years + "）";
+  }
+}
+
+/* ---------- 綁定控制項 ---------- */
+function syncPresets() {
+  $$(".dc-presets .btn").forEach(function (b) { b.classList.toggle("is-on", Number(b.getAttribute("data-cp")) === state.cp); });
+}
+function setCp(v) {
+  state.cp = v;
+  $("#cp").value = String(v);
+  $("#cpOut").textContent = nf(v);
+  syncPresets();
+  schedule();
+}
+function bind() {
+  $("#cp").addEventListener("input", function (e) { setCp(Number(e.target.value)); });
+  $$(".dc-presets .btn").forEach(function (b) { b.addEventListener("click", function () { setCp(Number(b.getAttribute("data-cp"))); }); });
+  $$(".dc-scope .case-tab").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.scope = b.getAttribute("data-scope");
+      $$(".dc-scope .case-tab").forEach(function (x) { var on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+      schedule();
+    });
+  });
+  var adv = [["gamma", "gamma", "gammaOut"], ["localMin", "local_min", "localMinOut"], ["maxSup", "max_suppliers", "maxSupOut"], ["minQ", "min_quality", "minQOut"]];
+  adv.forEach(function (a) {
+    $("#" + a[0]).addEventListener("input", function (e) {
+      state[a[1]] = Number(e.target.value);
+      $("#" + a[2]).textContent = e.target.value;
+      schedule();
+    });
+  });
+  $("#resetAdv").addEventListener("click", function () {
+    adv.forEach(function (a) { state[a[1]] = DEF[a[1]]; $("#" + a[0]).value = String(DEF[a[1]]); $("#" + a[2]).textContent = String(DEF[a[1]]); });
+    schedule();
+  });
+  var tb = $("#dcTbody");
+  tb.addEventListener("click", function (e) { var tr = e.target.closest("tr[data-part]"); if (tr) { selectPart(tr.getAttribute("data-part")); } });
+  tb.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") { return; }
+    var tr = e.target.closest("tr[data-part]"); if (!tr) { return; }
+    e.preventDefault(); selectPart(tr.getAttribute("data-part"));
+  });
+  syncPresets();
+}
+
+async function init() {
+  themeToggle();
+  setStatus("正在載入試算資料與求解器…", "busy");
+  try {
+    var res = await fetch(new URL("./calc/automotive.json", import.meta.url));
+    if (!res.ok) { throw new Error("HTTP " + res.status); }
+    data = await res.json();
+  } catch (e) {
+    setStatus("讀不到試算資料（" + e.message + "）。請用網址開啟這一頁，例如 GitHub Pages。", "error");
+    return;
+  }
+  renderFactors();
+  try {
+    var mod = await import("./vendor/glpk/glpk.js");
+    glpk = await mod.default();
+  } catch (e) {
+    console.error(e);
+    setStatus("求解器載入失敗，試算台暫時無法使用；下方的算法與資料說明仍可閱讀。", "error");
+    return;
+  }
+  bind();
+  run();
+}
+
+init();
