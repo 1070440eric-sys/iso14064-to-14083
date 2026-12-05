@@ -409,23 +409,83 @@
       opts: ["組織的溫室氣體盤查", "產品碳足跡", "運輸鏈排放", "溫室氣體聲明的查證"],
       a: 1, why: "14067 算的是一個產品從原料到廢棄的碳足跡；組織盤查是 14064-1，運輸鏈是 14083，查證是 14064-3。" }
   ];
-  var ROUND = 8;
+  /* iPAS 淨零碳規劃管理師 115 年公告試題（經濟部產業發展署）：題目與選項為原文，只收錄和本展有關的題目；解析為本展撰寫 */
+  var IPAS = [
+    {"q": "關於組織型溫室氣體盤查中，企業使用「委外物流」運輸產品，但不具有物流車輛之控制權，則該運輸產生之溫室氣體排放應歸類為何？", "opts": ["固定排放", "能源間接排放", "製程排放", "其他間接排放"], "a": 3, "why": "委外物流的車不是你的，但排放是為了運你的貨才產生的，所以屬於「其他間接排放」，在 14064-1 就是類別 3（運輸造成的間接排放）。自有車隊燒的油才是直接排放。展區 02、03 有整理。", "src": "iPAS 淨零碳規劃管理師 115 年第一次初級・第二科 第 3 題"},
+    {"q": "企業採購一台射出成型機（資本物品），由設備商負責從國外運送到工廠。試問：（1）射出成型機製造過程的排放、（2）射出成型機運送到工廠的排放，分別屬於ISO 14064-1：2018 的哪一類？", "opts": ["皆屬於類別 3", "（1）屬於類別 4；（2）屬於類別 3", "（1）屬於類別 2；（2）屬於類別 3", "皆屬於類別 4"], "a": 1, "why": "設備本身的製造排放，算在組織買來使用的產品（資本物品）上游，屬於類別 4；設備商把它運到工廠，是為了這筆採購產生的運輸，屬於類別 3。同一筆採購拆成「產品」和「運輸」兩塊，延伸展區的採購試算也是這樣分開算。", "src": "iPAS 淨零碳規劃管理師 115 年第一次初級・第二科 第 14 題"},
+    {"q": "依據 ISO 14064-1：2018 對溫室氣體排放類別之定義，某事業使用緊急發電機所消耗柴油，其生命週期各階段碳排放如下：原油開採（C1）→煉製成柴油（C2）→柴油運送至加油站（C3）→柴油燃燒（C4）。下列敘述何者正確？", "opts": ["類別一+類別四為 C1+C2+C3+C4", "類別四為 C1+C2+C3", "類別四為 C1+C2", "類別一+類別四為 C3+C4"], "a": 2, "why": "官方答案：開採（C1）和煉製（C2）是買來的柴油這個「產品」的上游，屬於類別 4；運到加油站（C3）是運輸，屬於類別 3；自己的發電機燒掉（C4）是類別 1。對照展區 04：如果這桶柴油是給運輸車輛用的，14083 會把 C1～C3 一起算成「能源供應排放」、C4 算成「營運排放」。兩個標準的切法不同，不要混在一起。", "src": "iPAS 淨零碳規劃管理師 115 年第三次初級・第二科 第 14 題"},
+    {"q": "某公司 2 位員工出差拜訪客戶。員工甲騎乘機車 4 公里至捷運站，員工乙駕駛自用車 4 公里至同一捷運站；兩人隨後共同搭乘捷運 15 公里，再轉乘公車 6 公里至目的地，最後步行至客戶公司（步行碳排放量不計）。依下表交通運具排放係數計算，請問此次兩位員工單趟出差共產生多少碳排放量？", "opts": ["2.9608kgCO₂e", "2.5006kgCO₂e", "2.3608kgCO₂e", "1.9006kgCO₂e"], "a": 0, "why": "延人公里就是客運版的噸公里：人數 × 公里。甲騎機車 4 × 0.0951 = 0.3804；乙開車 4 × 0.115 = 0.46；兩人一起搭捷運 2 × 15 × 0.04 = 1.2；兩人一起搭公車 2 × 6 × 0.0767 = 0.9204。合計 2.9608 kg CO₂e。共乘的段落要乘上人數。14083 同樣涵蓋客運，見展區 03「坐車、出差的人」。", "src": "iPAS 淨零碳規劃管理師 115 年第二次初級・第二科 第 15 題", "tbl": {"head": ["運具", "排放係數（kgCO₂e／延人公里）"], "rows": [["高鐵", "0.032"], ["火車", "0.054"], ["公車", "0.0767"], ["機車", "0.0951"], ["計程車", "0.133"], ["自用車", "0.115"], ["租用車", "0.115"], ["捷運", "0.04"]]}},
+    {"q": "根據 ISO14064-1：2018 之規範，下列何者不屬於 GHG Protocol 的範疇三盤查邊界？", "opts": ["組織使用產品", "運輸", "輸入能源", "員工通勤"], "a": 2, "why": "輸入能源（外購電力、蒸氣）是 14064-1 的類別 2，對應的是 Scope 2，不在 Scope 3 裡。運輸、員工通勤、組織使用的產品都屬於 Scope 3。兩套名字的對照見展區 03。", "src": "iPAS 淨零碳規劃管理師 115 年第一次初級・第二科 第 22 題"},
+    {"q": "供應商從臺灣 A 替換為東南亞 B，在範疇三報告中，此變動的排放增加量最可能同時影響哪兩個不同的範疇三類別？", "opts": ["類別 1（購買的商品和服務）和類別 3（燃料與能源相關活動）", "類別 1（購買的商品和服務）和類別 4（上游運輸與配送）", "類別 4（上游運輸與配送）和類別 9（下游運輸與配送）", "類別 11（售出產品的使用）和類別 12（售出產品的生命週期結束處理）"], "a": 1, "why": "改向東南亞供應商買，買的東西本身的排放可能改變（Scope 3 類別 1），貨也要運得更遠（Scope 3 類別 4：上游運輸與配送）。注意：GHG Protocol 的「Scope 3 類別 4」是上游運輸，跟 14064-1 的「類別 4」（組織使用的產品）不是同一個東西，名字很像，別搞混。", "src": "iPAS 淨零碳規劃管理師 115 年第一次中級・第二科 第 42 題"},
+    {"q": "當半導體廠從使用供應商 A 的數據，轉為使用東南亞供應商 B 的數據進行範疇三類別 1（購買的商品和服務）的盤查時，在缺乏直接數據（Primary Data）的情況下，最可能影響其盤查結果數據品質的因素是？", "opts": ["臺灣供應鏈的資料透明度較低，導致數據品質提升", "東南亞國家電網的碳排放強度較高，但屬於範疇二的影響，與範疇三類別 1無關", "必須使用東南亞國家／區域平均排放係數或產業平均係數（次級數據），導致盤查結果的不確定性增加", "運輸距離增加導致的碳排變動，會自動被類別 1 的「花費基礎法」納入計算，提升精準度"], "a": 2, "why": "拿不到供應商的一級數據（直接數據），就只能用國家或產業的平均係數，也就是二級數據，結果的不確定性會變大。這也是 14083 鼓勵運輸業者提供實際數據的原因。術語區把它們叫做「一次資料／二次資料」。", "src": "iPAS 淨零碳規劃管理師 115 年第一次中級・第二科 第 41 題"},
+    {"q": "關於產品「從搖籃到大門（Cradle-to-Gate）」的邊界範圍，下列敘述何者正確？", "opts": ["涵蓋原料開採、運輸至工廠、製程生產，直到產品離開工廠門口為止", "涵蓋產品在最終消費者手中使用的能源消耗階段", "涵蓋產品從製造到最終廢棄處理、回收之完整閉環循環", "涵蓋工廠內部行政辦公室的電力使用排放"], "a": 0, "why": "「搖籃到大門」從原料開採、原料運到工廠，一直算到產品離開工廠為止。產品碳足跡（ISO 14067）裡同樣有運輸段，可以用 14083 的方式拆開來算。", "src": "iPAS 淨零碳規劃管理師 115 年第三次初級・第二科 第 28 題"},
+    {"q": "產品碳足跡（CFP）採用「搖籃到墳墓（Cradle to Grave）」系統邊界時，下列何者通常不納入碳足跡盤查範圍？", "opts": ["消費者往返零售通路購買產品所產生之交通排放", "原料自供應商運送至製造工廠之物流運輸排放", "製造產品所投入之原物料及相關製程排放", "產品使用階段所消耗之能源或其他資源排放"], "a": 0, "why": "「搖籃到墳墓」會算進原料運輸、製造、使用和廢棄；消費者自己去店裡買東西的交通，通常不算進產品碳足跡。", "src": "iPAS 淨零碳規劃管理師 115 年第二次初級・第二科 第 42 題"},
+    {"q": "進行組織型溫室氣體盤查時，某企業使用外購電力，並另外自設鍋爐補充熱能。下列何種歸類方式最正確？", "opts": ["自設鍋爐屬能源間接排放，外購電力屬直接排放", "外購電力屬能源間接排放，自設鍋爐屬直接排放", "兩者皆屬能源間接排放", "兩者皆屬直接排放"], "a": 1, "why": "自己的鍋爐燒燃料，是直接排放（類別 1）；外購電力的排放發生在發電廠，是能源間接排放（類別 2）。", "src": "iPAS 淨零碳規劃管理師 115 年第一次初級・第二科 第 2 題"},
+    {"q": "依據 ISO 14064-1：2018，B 公司向鄰近的 C 公司購買由天然氣鍋爐產生的蒸氣供製程使用，請問此蒸氣所產生的排放應屬於下列何種類別？", "opts": ["類別 1 直接溫室氣體排放", "類別 2 來自輸入能源之間接溫室氣體排放量", "類別 4 來自組織使用的產品之間接溫室氣體排放量", "類別 6 來自其他來源之間接溫室氣體排放量"], "a": 1, "why": "蒸氣是買來的能源，鍋爐也不是自己的，所以屬於類別 2：輸入能源的間接排放。跟外購電力同一類。", "src": "iPAS 淨零碳規劃管理師 115 年第三次初級・第二科 第 7 題"},
+    {"q": "某企業使用 10,000 度的電力，每度電排放係數為 0.5kgCO2e，以及 1,000 公升柴油用於發電機，每公升柴油排放係數為 2.5kgCO2e。請問該企業上述情境下的類別一、類別二排放量分別為下列何者？", "opts": ["5tCO2e，2.5tCO2e", "25tCO2e，50tCO2e", "0.5tCO2e，0.25tCO2e", "2.5tCO2e，5tCO2e"], "a": 3, "why": "類別一是自己燒掉的柴油：1,000 L × 2.5 = 2,500 kg，也就是 2.5 t；類別二是外購電力：10,000 度 × 0.5 = 5,000 kg，也就是 5 t。", "src": "iPAS 淨零碳規劃管理師 115 年第一次初級・第二科 第 8 題"},
+    {"q": "下列何者為排放係數法的公式？", "opts": ["排放量=活動數據×排放係數×全球暖化潛勢值", "排放量=燃料使用量÷排放係數", "排放量=濃度數據×流率×全球暖化潛勢值", "排放量=排放源數量÷活動數據"], "a": 0, "why": "活動數據（用了多少）乘上排放係數，得到各種氣體的量，再乘 GWP 換成 CO₂e。運輸也是同一個邏輯：運輸活動量（tkm）× 排放強度。", "src": "iPAS 淨零碳規劃管理師 115 年第一次初級・第二科 第 18 題"},
+    {"q": "組織型溫室氣體盤查在排放量計算中，下列哪一項屬於「活動數據」？", "opts": ["全球暖化潛勢（GWP）", "碳排放量", "燃料使用量", "地區電力排放係數"], "a": 2, "why": "活動數據是「做了多少事」：燒了多少燃料、用了多少度電、跑了多少噸公里。GWP 和電力排放係數是係數，碳排放量則是算出來的結果。", "src": "iPAS 淨零碳規劃管理師 115 年第二次初級・第二科 第 2 題"},
+    {"q": "某公司有員工 45 人，已知化糞池逸散 CH₄排放數為 3.825 公斤 CH₄ ／人年，本次盤查 GWP 採用 IPCC AR5 版本，CH₄之 GWP 為 28，請問某公司年度化糞池逸散量為多少公噸二氧化碳當量？", "opts": ["0.0041895", "4.8195", "481.95", "4819.5"], "a": 1, "why": "45 人 × 3.825 kg CH₄ = 172.125 kg CH₄，乘上 GWP 28 得 4,819.5 kg CO₂e，也就是 4.8195 t CO₂e。題目指定用 AR5 的 GWP，就照題目給的值算；最後記得把單位換成公噸。", "src": "iPAS 淨零碳規劃管理師 115 年第二次初級・第二科 第 16 題"},
+    {"q": "某半導體廠將冰機使用的冷媒由 R-410A（全球暖化潛勢值 GWP＝2,088）更換為R-32（GWP＝675）。若更換前後每年冷媒洩漏量均為 5 kg，請問更換後每年可減少多少 kgCO₂e 的類別一排放量？", "opts": ["10,440", "3,375", "7,065", "13,815"], "a": 2, "why": "(2,088 − 675) × 5 kg = 7,065 kg CO₂e。洩漏量一樣時，GWP 越低的冷媒，造成的暖化效果越小。", "src": "iPAS 淨零碳規劃管理師 115 年第三次初級・第二科 第 20 題"},
+    {"q": "關於產品碳足跡（Product Carbon Footprint, CFP）或部分 CFP 之生命週期衝擊評估（Life Cycle Impact Assessment, LCIA）中，計算產品系統的潛在氣候變遷衝擊時，應採用哪一種時間範圍的全球暖化潛勢？", "opts": ["20 年", "50 年", "100 年", "200 年"], "a": 2, "why": "產品碳足跡和組織盤查一樣，用 100 年的 GWP（GWP100）換算。", "src": "iPAS 淨零碳規劃管理師 115 年第一次初級・第二科 第 37 題"},
+    {"q": "關於溫室氣體盤查中一級數據、二級數據及特定場所數據，下列敘述何者不正確？", "opts": ["一級數據可能包含溫室氣體排放係數或溫室氣體活動數據", "一級數據均屬於特定場所數據", "二級數據是指不符合一級數據要求的數據", "特定場所數據是指直接從特定場所取得的一級數據"], "a": 1, "why": "一級數據是直接量測或從特定流程取得的資料，不一定全部來自同一個場所；特定場所數據只是一級數據的一種。二級數據就是不符合一級數據要求的資料，例如資料庫的平均值。本展術語區把它們叫做「一次資料／二次資料」。", "src": "iPAS 淨零碳規劃管理師 115 年第三次初級・第二科 第 2 題"},
+    {"q": "依據 ISO 14067：2018 標準要求，於進行數據量化時，排放源計算至標的產品之分配原則，其引用優先順序為何？", "opts": ["避免分配（Avoid Allocation）→物理分配法（Physical Allocation）→經濟分配法（Economic Allocation）", "物理分配法（Physical Allocation）→經濟分配法（Economic Allocation）→避免分配（Avoid Allocation）", "經濟分配法（Economic Allocation）→物理分配法（Physical Allocation）→避免分配（Avoid Allocation）", "避免分配（Avoid Allocation）經濟分配法（Economic Allocation）→物理分配法（Physical Allocation）"], "a": 0, "why": "能避免分配就避免（把系統再細分或擴大）；避不開才用物理關係（例如質量）分配；最後才用經濟價值。展區 06 依質量把運輸排放分給各批貨，就是物理分配。", "src": "iPAS 淨零碳規劃管理師 115 年第二次初級・第二科 第 30 題"},
+    {"q": "企業推動供應鏈減碳措施，主要對應下列哪一種排放範疇？", "opts": ["範疇一", "範疇二", "範疇三", "非屬溫室氣體盤查範圍"], "a": 2, "why": "供應鏈的排放發生在供應商、物流商那裡，屬於範疇三（其他間接排放）。", "src": "iPAS 淨零碳規劃管理師 115 年第一次初級・第一科 第 45 題"},
+    {"q": "關於科學基礎減量目標倡議（Science Based Targets initiative, SBTi）的企業科學基礎減量目標設定，其 Scope 1、Scope 2 及 Scope 3 溫室氣體排放量化主要依循下列何項溫室氣體會計與報告架構？", "opts": ["ISO 14064-1", "GHG Protocol", "GRI 準則", "IFRS S1 及 IFRS S2"], "a": 1, "why": "Scope 1／2／3 這套說法來自 GHG Protocol；ISO 14064-1 用的是類別 1～6。兩套名字的對照見展區 03。", "src": "iPAS 淨零碳規劃管理師 115 年第三次初級・第一科 第 21 題"},
+    {"q": "關於核發減量額度（Carbon Credits，亦稱碳信用額度）之必要流程，下列何者不正確？", "opts": ["基礎情境比較", "繳交碳費", "計畫確證", "監測查證"], "a": 1, "why": "減量額度（例如依 ISO 14064-2 執行的減量專案）要經過：跟基線情境比較、計畫確證、監測與查證。繳碳費是另一套制度，不是核發額度的流程。確證和查證的差別見術語區。", "src": "iPAS 淨零碳規劃管理師 115 年第一次初級・第一科 第 41 題"},
+    {"q": "根據溫室氣體盤查標準（GHG Protocol）之分類邏輯，下列哪一項活動產生的排放屬於「範疇二（Scope 2）：能源間接排放」？", "opts": ["鍋爐燃燒天然氣產生之排放", "組織購入電力使用所產生之排放", "委外處理之事業廢棄物焚化排放", "員工上下班通勤過程之交通排放"], "a": 1, "why": "Scope 2 是外購能源的間接排放，例如買來的電力。鍋爐燃燒是 Scope 1；委外焚化、員工通勤是 Scope 3。", "src": "iPAS 淨零碳規劃管理師 115 年第一次中級・第一科 第 2 題"}
+  ];
+  var ROUND = 8, quizMode = "site";
+  function bank() { return quizMode === "ipas" ? IPAS : QUIZ; }
+  function tblHTML(t) {
+    return '<table class="mc-tbl"><thead><tr>' + t.head.map(function (h) { return '<th scope="col">' + esc(h) + '</th>'; }).join("") +
+      '</tr></thead><tbody>' + t.rows.map(function (r) {
+        return '<tr>' + r.map(function (c, k) { return k === 0 ? '<th scope="row">' + esc(c) + '</th>' : '<td>' + esc(c) + '</td>'; }).join("") + '</tr>';
+      }).join("") + '</tbody></table>';
+  }
   function pickRound() {
-    var idx = QUIZ.map(function (_, i) { return i; });
+    var B = bank();
+    var idx = B.map(function (_, i) { return i; });
     for (var i = idx.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t;
     }
-    return idx.slice(0, Math.min(ROUND, QUIZ.length)).sort(function (x, y) { return x - y; });
+    return idx.slice(0, Math.min(ROUND, B.length)).sort(function (x, y) { return x - y; });
   }
   var quizRoot = document.getElementById("quiz");
   if (quizRoot) {
     var quizDone = 0, quizScore = 0, cur = [], scoreEl = null;
     quizRoot.classList.add("quiz-mc");
+    /* 題庫切換：本展自編題目／iPAS 公告試題 */
+    var modes = document.createElement("div");
+    modes.className = "quiz-modes";
+    modes.innerHTML = '<div class="case-switch" role="group" aria-label="題庫選擇">' +
+      '<button type="button" class="qm-tab is-on" data-mode="site" aria-pressed="true">本展題庫（' + QUIZ.length + ' 題）</button>' +
+      '<button type="button" class="qm-tab" data-mode="ipas" aria-pressed="false">iPAS 公告試題（' + IPAS.length + ' 題）</button></div>' +
+      '<p class="quiz-mode-note" id="quizModeNote"></p>';
+    quizRoot.parentNode.insertBefore(modes, quizRoot);
+    var modeNote = document.getElementById("quizModeNote");
+    var NOTE = {
+      site: "本展自編題目，答案都在前面的展區裡。",
+      ipas: '題目與選項取自經濟部 iPAS 淨零碳規劃管理師 115 年公告試題（初級、中級），只收錄跟本展有關的題目：運輸、14064-1 的類別、GWP 與 ISO 14067；解析是本展寫的。' +
+        '<a href="https://ipd.nat.gov.tw/ipas/certification/NZ/learning-resources" target="_blank" rel="noopener noreferrer">iPAS 官方學習資源</a>'
+    };
+    modeNote.innerHTML = NOTE.site;
+    modes.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".qm-tab") : null;
+      if (!b || b.getAttribute("data-mode") === quizMode) { return; }
+      quizMode = b.getAttribute("data-mode");
+      modes.querySelectorAll(".qm-tab").forEach(function (x) {
+        var on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      modeNote.innerHTML = NOTE[quizMode];
+      renderRound();
+    });
     function renderRound() {
       cur = pickRound(); quizDone = 0; quizScore = 0;
       quizRoot.innerHTML = cur.map(function (qi, i) {
-        var it = QUIZ[qi];
+        var it = bank()[qi];
         return '<li class="mc" data-i="' + qi + '"><p class="mc-q"><b>Q' + (i + 1) + '</b>' + esc(it.q) + '</p>' +
+          (it.src ? '<p class="mc-src">出處：' + esc(it.src) + '</p>' : '') + (it.tbl ? tblHTML(it.tbl) : '') +
           '<div class="mc-opts" role="group" aria-label="第 ' + (i + 1) + ' 題選項">' +
           it.opts.map(function (o, k) {
             return '<button type="button" class="mc-opt" data-k="' + k + '"><span class="mc-key">' + "ABCD"[k] + '</span>' + esc(o) + '</button>';
@@ -437,10 +497,10 @@
     function renderScore() {
       var n = cur.length;
       if (quizDone < n) {
-        scoreEl.innerHTML = '<span class="mc-prog">已作答 ' + quizDone + ' / ' + n + ' 題（題庫共 ' + QUIZ.length + ' 題，每次隨機抽 ' + n + ' 題）</span>';
+        scoreEl.innerHTML = '<span class="mc-prog">已作答 ' + quizDone + ' / ' + n + ' 題（題庫共 ' + bank().length + ' 題，每次隨機抽 ' + n + ' 題）</span>';
         return;
       }
-      var msg = quizScore === n ? "全對！你已經可以跟別人解釋 14064-1 和 14083 的差別了。"
+      var msg = quizScore === n ? (quizMode === "ipas" ? "全對！這些都是 iPAS 考過的題目。" : "全對！你已經可以跟別人解釋 14064-1 和 14083 的差別了。")
         : quizScore >= Math.ceil(n * 0.7) ? "很不錯！答錯的題目可以回到對應展區再看一次。"
         : "沒關係，回到參觀路線再走一次，答案都在展區裡。";
       scoreEl.innerHTML = '<p class="mc-total"><b>' + quizScore + ' / ' + n + '</b> 題答對</p><p>' + msg +
@@ -454,7 +514,7 @@
       var btn = e.target.closest ? e.target.closest(".mc-opt") : null;
       if (!btn || btn.disabled) { return; }
       var li = btn.closest(".mc");
-      var it = QUIZ[+li.getAttribute("data-i")];
+      var it = bank()[+li.getAttribute("data-i")];
       var k = +btn.getAttribute("data-k");
       var ok = k === it.a;
       li.querySelectorAll(".mc-opt").forEach(function (b) {
