@@ -73,8 +73,8 @@
       id: "operation", abbr: "GVO / GHEO", en: "Operation GHG emissions", zh: "營運溫室氣體排放",
       cat: "ghg",
       def: "因運具或 hub 的運轉而產生的溫室氣體排放。取代 EN 16258 的 Tank-to-Wheel（TTW）。",
-      plain: "運具與轉運站「實際運轉」當下排的碳：燃料燃燒、燃料洩漏、冷媒外洩，還有場站的照明與冷暖。不只是排氣管。",
-      eg: "卡車引擎燒掉 30 公升柴油從排氣管排出的 CO₂、冷藏車外洩的冷媒，以及轉運站夜間照明用的電。",
+      plain: "運具與轉運站「實際運轉」當下排的碳：燃料燃燒、燃料洩漏、冷媒外洩，不只是排氣管。場站若用外購電力，發電的排放不在這層，算能源供應。",
+      eg: "卡車引擎燒柴油從排氣管排出的 CO₂、冷藏車外洩的冷媒、轉運站堆高機燒的燃料。",
       src: "Guide to ISO 14083 Glossary、§1.2"
     },
     {
@@ -178,7 +178,7 @@
       cat: "org",
       def: "GHG Protocol 的分類慣稱：Scope 1 直接排放、Scope 2 外購能源的間接排放、Scope 3 其他間接排放（含 15 個子類別）。14064-1 本身以直接、外購能源、運輸、產品使用等類別表述，實務常借用 Scope 對照。",
       plain: "把公司的排放分成「自己排的」「買來的電排的」「上下游其他來源排的」三堆。注意同一件事落在哪一堆，取決於排放源是不是你的。",
-      eg: "公司自有卡車是 Scope 1；委外物流商的出貨運輸通常落在 Scope 3 的上游／下游運輸。",
+      eg: "公司自有卡車是 Scope 1；公司付費請物流商進貨或出貨，是 Scope 3 類別 4（上游運輸）；客戶自己付運費載走，才是類別 9（下游運輸）。",
       src: "GHG Protocol Corporate Standard；Innovation Center for U.S. Dairy《Scope 3 GHG Inventory Guidance》（2019，產業實務範例）；NQA 介紹之對照"
     },
     {
@@ -390,9 +390,9 @@
     { q: "某段公路的排放強度是 0.150 kg CO₂e/tkm，運輸活動量 1,000 tkm，這段排放多少？",
       opts: ["0.15 kg CO₂e", "15 kg CO₂e", "150 kg CO₂e", "1,500 kg CO₂e"],
       a: 2, why: "排放＝運輸活動量 × 排放強度＝1,000 × 0.150＝150 kg CO₂e，就是案例 A 最後一段公路。" },
-    { q: "案例 A 把主線貨列換成全程卡車，整條運輸鏈的排放大約變成幾倍？",
+    { q: "案例 A 如果不轉運、全程 650 km 都用卡車，整條運輸鏈的排放大約變成幾倍？",
       opts: ["差不多", "約 1.5 倍", "約 3 倍", "約 10 倍"],
-      a: 2, why: "318.3 → 975.0 kg CO₂e，約 3 倍。公路的排放強度約是鐵路的 10 倍，但前後段公路與轉運沒變，所以整條鏈是 3 倍左右。" },
+      a: 2, why: "6,500 tkm × 0.150 ＝ 975.0 kg CO₂e，約是 318.3 的 3 倍。這是用指南的公路強度自己算的對照，不是指南裡的數字；展區 06 沙盒選「全程卡車」就能看到。" },
     { q: "如果所有上游運輸都用「重量 × 距離 × 一個貨車係數」估算，最大的問題是什麼？",
       opts: ["算起來太慢", "海運、鐵路也被當成卡車，改走低碳運具的效果看不出來", "會漏算貨物重量", "沒有問題，結果一樣"],
       a: 1, why: "單一係數反映不了不同運具的排放強度差異。供應商改走鐵路或海運，數字也不會變；各家的結果也無法公平比較。" },
@@ -402,9 +402,9 @@
     { q: "換算 CO₂e 用的 GWP，ISO 14064-1 要求採用哪一版？",
       opts: ["哪一版都可以", "IPCC 最新評估報告的 100 年 GWP（目前為 AR6）", "IPCC 第二次評估報告", "20 年的 GWP"],
       a: 1, why: "要用 IPCC 最新的 100 年 GWP。同一份盤查混用不同版本，數字就不能放在一起比較。" },
-    { q: "同一班列車同時載了三批重量不同的貨，排放要怎麼分給各批貨？",
+    { q: "同一班列車載了三批重量不同的貨，走同一段路，排放要怎麼分給各批貨？",
       opts: ["三批平分", "依各批貨的實際質量分配", "全部算給最重的那批", "不用分"],
-      a: 1, why: "依指南對 14083 的說明，分配要以實際質量為基礎。平均分配會高估輕的貨、低估重的貨。可以到「術語翻譯區」的分配互動試試看。" },
+      a: 1, why: "同一段路、距離相同時，依實際質量分配；如果各批貨走的距離不同，指南改用噸公里（距離 × 貨重）分配。平均分配會高估輕的貨、低估重的貨。可以到展區 06 的分配互動試試看。" },
     { q: "ISO 14067 處理的是什麼？",
       opts: ["組織的溫室氣體盤查", "產品碳足跡", "運輸鏈排放", "溫室氣體聲明的查證"],
       a: 1, why: "14067 算的是一個產品從原料到廢棄的碳足跡；組織盤查是 14064-1，運輸鏈是 14083，查證是 14064-3。" },
@@ -439,8 +439,8 @@
       opts: ["所有企業，每公噸 300 元", "年排放 1 萬公噸以上的企業，每公噸 50 元", "年排放 2.5 萬公噸以上的運輸業，每公噸 100 元", "年排放 2.5 萬公噸 CO₂e 以上的電力、燃氣供應業及製造業，每公噸 300 元"],
       a: 3, why: "依《碳費收費辦法》，收費對象是直接排放與用電間接排放合計 2.5 萬公噸 CO₂e 以上的電力、燃氣供應業及製造業。一般費率每公噸 300 元；提出自主減量計畫並達標的，可適用 50 或 100 元的優惠費率。" },
     { q: "下列哪一項「不」屬於 ISO 14083 的營運排放？",
-      opts: ["卡車引擎燃燒柴油", "冷藏車的冷媒外洩", "轉運站的照明與冷暖", "柴油在煉油廠煉製時排的碳"],
-      a: 3, why: "營運排放是運具與場站實際運轉時排的：燃料燃燒、燃料洩漏、冷媒外洩、場站照明與冷暖。燃料進油箱前的開採、煉製、運送屬於能源供應排放，兩層加起來才是總排放。" },
+      opts: ["卡車引擎燃燒柴油", "冷藏車的冷媒外洩", "轉運站堆高機燃燒的柴油", "柴油在煉油廠煉製時排的碳"],
+      a: 3, why: "營運排放是運具與場站實際運轉時排的：燃料燃燒、燃料洩漏、冷媒外洩。燃料進油箱前的開採、煉製、運送，以及外購電力的發電，屬於能源供應排放；兩層加起來才是總排放。" },
     { q: "轉運站 A 處理了 10 t 貨物，轉運的排放強度是 1.07 kg CO₂e/t，這個轉運站排放多少？",
       opts: ["1.07 kg CO₂e", "10.7 kg CO₂e", "107 kg CO₂e", "0 kg CO₂e，因為沒有距離"],
       a: 1, why: "轉運沒有距離，活動量用「處理了幾噸」：10 t × 1.07 kg CO₂e/t ＝ 10.7 kg CO₂e，就是案例 A 的 TCE 2。" },
@@ -459,7 +459,7 @@
     { q: "案例 A 裡，鐵路主線扛了約 77% 的運輸活動量，它的排放約占整條鏈多少？",
       opts: ["約 77%", "約 50%", "約 23%", "約 3%"],
       a: 2, why: "鐵路 5,000 tkm 只排 71.9 kg，約 23%；最後 100 km 公路只占 15% 的活動量，排放卻接近一半（47%）。活動量占比和排放占比差很多，所以要分段算。" },
-    { q: "一台車同時載了 2 t、4 t、6 t 三批貨，整趟排放 120 kg CO₂e。依質量分配，2 t 那批分到多少？",
+    { q: "一台車同時載了 2 t、4 t、6 t 三批貨走同一段路，整趟排放 120 kg CO₂e。依質量分配，2 t 那批分到多少？",
       opts: ["40 kg", "10 kg", "60 kg", "20 kg"],
       a: 3, why: "2 ÷（2＋4＋6）＝ 1/6，120 × 1/6 ＝ 20 kg CO₂e。若改成平均分配，每批都是 40 kg，輕的那批會被高估一倍。" },
     { q: "延伸展區「低碳採購試算」裡的內部碳價，指的是什麼？",
@@ -719,7 +719,7 @@
             "但在報告章節與結果摘要表（Table 14）寫的是 0.014 × 5,000 = 71.9 kg CO₂e，總計 318.3 kg CO₂e（該表其他欄位相減也確實得 71.9）。" +
             "<strong>來源本身沒有解釋這個落差，我們也無法從公開資料證實原因是什麼。</strong>常見的推測是計算用了比顯示值更多位數的強度，" +
             "但這只是推測，本展不把它當成結論。" +
-            "本展照實呈現來源最終回報的 71.9 與 318.3，同時把這個矛盾標出來。實務上這也提醒我們：同一份文件裡的數字也要能回溯、要能核對。</p>"
+            "本展照實呈現來源最終回報的 71.9 與 318.3，同時把這個落差標出來。實務上這也提醒我們：同一份文件裡的數字也要能回溯、要能核對。</p>"
         },
         {
           h: "步驟 6｜加總，並換算回運輸鏈的排放強度",
@@ -965,10 +965,10 @@
     }).join("") +
       '<div class="bar" aria-hidden="true"><span></span><span class="bar-axis"><i>0%</i><i>25%</i><i>50%</i><i>75%</i><i>100%</i></span><span></span></div>';
     document.getElementById("allocNote").textContent = allocKey === "mass"
-      ? "依質量分配：整趟 " + TRIP + " kg CO₂e（教學假設）按各貨件質量比例分給三批貨。" +
+      ? "依貨重比例：三批貨走同一段路，整趟 " + TRIP + " kg CO₂e（教學假設）按各貨件質量比例分配。各批貨距離不同時，要改用噸公里（距離 × 貨重）分配。" +
         "依指南對 14083 的說明，當一個程序同時服務多個對象時，分配要以實際質量為基礎；" +
         "指南也提到可以採用標準附錄提供的換算值（例如旅客當量），偏離時需說明理由。" +
-        "此處示範的是最常見的「按質量」情境，不代表所有情況都只用質量一個基準。"
+        "此處示範的是同一路段的「按質量」情境，不代表所有情況都只用質量一個基準。"
       : "平均分配（對照用）：三批貨各得 " + (TRIP / 3).toFixed(1) + " kg CO₂e。當三批貨質量差很多時，這樣會嚴重高估輕的貨件、低估重的貨件，所以指南說明 14083 不採這種分法。";
   }
   if (allocOut) {
@@ -1082,6 +1082,9 @@
     var totalEl = document.getElementById(cfg.totalId);
     var dataEl = cfg.dataId ? document.getElementById(cfg.dataId) : null;
     var tkmEl = cfg.tkmId ? document.getElementById(cfg.tkmId) : null;
+    var unitEl = cfg.unitId ? document.getElementById(cfg.unitId) : null;
+    // 數字停在全程結果時標「全程總計」，走動中標「累計」
+    function unit(done) { if (unitEl) { unitEl.textContent = done ? cfg.unitDone : cfg.unitRun; } }
     if (!marker || !playBtn) { return null; }
 
     var raf = 0, i = 0, running = false, scrubIdx = -1, scrubState = "idle", curBeat = 0;
@@ -1099,6 +1102,7 @@
       acc += st.kg * partial;
       tacc += (st.tkm || 0) * partial;
       totalEl.textContent = acc.toFixed(1);
+      unit(false);
       if (tkmEl) { tkmEl.textContent = Math.round(tacc).toLocaleString("en-US"); }
       curBeat = idx + partial;   // 目前節拍位置（時間播放與捲動擦洗都經過這裡）
       // 每條長條的比例一次算給 fx：往前捲、往回捲結果都一樣，不會殘留
@@ -1138,7 +1142,7 @@
       resetBtn && (resetBtn.disabled = false);
       readEl.textContent = cfg.doneRead;
       if (dataEl) { dataEl.textContent = cfg.doneData; }
-      totalEl.textContent = cfg.total.toFixed(1);
+      totalEl.textContent = cfg.total.toFixed(1); unit(true);
       if (tkmEl) { tkmEl.textContent = (cfg.tkmTotal || 0).toLocaleString("en-US"); }
       if (fx && fx.finish) { fx.finish(); }
       cfg.highlight && cfg.highlight("done");
@@ -1148,7 +1152,7 @@
       if (reduced()) {
         // 不動畫：直接把所有段落與數字呈現出來，理解不依賴動畫
         cfg.highlight && cfg.highlight("done");
-        totalEl.textContent = cfg.total.toFixed(1);
+        totalEl.textContent = cfg.total.toFixed(1); unit(true);
         if (tkmEl) { tkmEl.textContent = (cfg.tkmTotal || 0).toLocaleString("en-US"); }
         if (fx && fx.settle) { fx.settle(); }
         readEl.textContent = cfg.doneRead;
@@ -1189,7 +1193,7 @@
       if (fx && fx.clear) { fx.clear(); }
       if (fx && fx.settle) { fx.settle(); }
       cfg.highlight && cfg.highlight("done");
-      totalEl.textContent = cfg.total.toFixed(1);
+      totalEl.textContent = cfg.total.toFixed(1); unit(true);
       if (tkmEl) { tkmEl.textContent = (cfg.tkmTotal || 0).toLocaleString("en-US"); }
       readEl.textContent = cfg.doneRead;
       if (dataEl) { dataEl.textContent = cfg.doneData; }
@@ -1241,7 +1245,7 @@
       if (fx && fx.clear) { fx.clear(); }
       if (fx && fx.settle) { fx.settle(); }
       cfg.highlight && cfg.highlight("done");
-      totalEl.textContent = cfg.total.toFixed(1);
+      totalEl.textContent = cfg.total.toFixed(1); unit(true);
       if (tkmEl) { tkmEl.textContent = (cfg.tkmTotal || 0).toLocaleString("en-US"); }
       readEl.textContent = cfg.idleRead;
       if (dataEl) { dataEl.textContent = cfg.idleData; }
@@ -1552,6 +1556,7 @@
     idleData: "10 t 貨物・五個 TCE・三段運輸＋兩個轉運站",
     total: 318.3,
     tkmId: "heroTkm",
+    unitId: "heroUnit", unitRun: "kg CO₂e（累計）", unitDone: "kg CO₂e（全程總計）",
     tkmTotal: 6500,
     settleOnInit: true,
     fx: { init: function (marker) { return makeSceneFx(marker, HERO_FX); } },
@@ -1934,7 +1939,7 @@
       "目前情境：<strong>" + m.name + "</strong>（強度 " + m.g.toFixed(3) + " kg CO₂e/tkm，" + m.src + "）。" +
       (m.hub
         ? "主線前後各加一段公路接駁與一次轉運，所以就算主線很乾淨，總強度也不會等於主線的強度——這正是 14083 要你看見的<strong>鏈結構</strong>。"
-        : "全程公路不需要轉運站，TCE 少一個，但兩段公路與主線都用同一個高強度，總排放因此最高。") +
+        : "全程公路不需要轉運站，TCE 從 5 個變 3 個，但三段都用同一個高強度，總排放因此最高。") +
       " 數字為教學示範，<strong>不是</strong>符合 ISO 14083 的正式盤查結果。";
   }
   if (sbChain) {

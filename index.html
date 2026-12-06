@@ -253,7 +253,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           </div>
           <div class="db-num">
             <p class="db-total" id="heroTotal">318.3</p>
-            <p class="db-unit">kg CO₂e（累計）</p>
+            <p class="db-unit" id="heroUnit">kg CO₂e（全程總計）</p>
           </div>
           <div class="db-num">
             <p class="db-total" id="heroTkm">6,500</p>
@@ -892,7 +892,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             </thead>
             <tbody>
               <tr><th scope="row">公司自有／長期租佃的車輛燒油</th><td>組織擁有或控制排放源 → 直接排放</td><td>Scope 1</td></tr>
-              <tr><th scope="row">委託卡車公司、貨輪、貨機運送</th><td>排放發生在別人手上，但與組織活動相關 → 運輸相關間接排放</td><td>Scope 3 類別 4／類別 9（上游／下游運輸與配送）</td></tr>
+              <tr><th scope="row">委託卡車公司、貨輪、貨機運送</th><td>排放發生在別人手上，但與組織活動相關 → 運輸相關間接排放</td><td>Scope 3 類別 4（公司買的運輸服務，進貨、出貨都算）；售出後由客戶付費的運輸是類別 9</td></tr>
               <tr><th scope="row">外購電力驅動的電動車隊、電力驅動的轉運站</th><td>外購能源的間接排放</td><td>Scope 2（或委外時屬 Scope 3）</td></tr>
             </tbody>
           </table>
@@ -901,6 +901,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           14064-1 用的是「直接／外購能源／運輸／產品使用⋯⋯」這類<strong>類別</strong>；Scope 1／2／3 是 GHG Protocol 的<strong>慣稱</strong>，
           兩套說法可以對照，但不是一一模一樣的名字。實務上怎麼歸類，要以組織自己設定的盤查邊界為準。
           <strong>小心同名不同義：</strong>GHG Protocol 的「Scope 3 類別 4」是上游運輸與配送，14064-1 的「類別 4」卻是組織使用的產品。
+          <strong>類別 4 和 9 看誰付運費，不看貨往哪走：</strong>賣方自己付運費把貨送給客戶，仍是賣方的類別 4；客戶自己付運費載走，才是賣方的類別 9。
         </p>
 </div>
 </details>
@@ -920,7 +921,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             <p class="plate-tag">貨主</p>
             <h3>買運輸服務的公司</h3>
             <p>製造商、零售商、電商把貨交給物流公司運送。這段排放在 14064-1 屬於<strong>類別 3（運輸造成的間接排放）</strong>，
-              在 GHG Protocol 屬於 Scope 3 的上游／下游運輸。沒有可信的運輸數字，盤查就缺一塊。</p>
+              在 GHG Protocol 屬於 Scope 3：自己付費的運輸（含出貨）是類別 4，售出後客戶付費的是類別 9。沒有可信的運輸數字，盤查就缺一塊。</p>
             <p class="plate-eg">例：電子廠要回報「今年委外出貨排了多少」，得向每家物流商要數字，而且要能加總。</p>
           </li>
           <li class="plate">
@@ -933,10 +934,10 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <li class="plate">
             <p class="plate-tag">投資人與主管機關</p>
             <h3>看報告、訂規則的人</h3>
-            <p><strong>台灣：</strong>上市櫃公司依金管會規劃，2026 年起分三階段接軌 IFRS 永續揭露準則（資本額百億以上先行，2028 年全面適用），
-              溫室氣體揭露包含範疇三，第一年可延後揭露。</p>
-            <p><strong>歐盟：</strong>大型企業依 CSRD 仍須揭露重大的範疇三排放；2026 年通過的 CountEmissionsEU（Regulation (EU) 2026/1030）
-              以 ISO 14083 為基礎統一運輸排放算法，企業<strong>自願</strong>採用。</p>
+            <p><strong>台灣：</strong>上市櫃公司自 2026 年起分三階段接軌 IFRS 永續揭露準則。金管會與環境部 2026 年 9 月調整：強制適用限實收資本額 20 億元以上、或屬環境部盤查查驗納管的公司，
+              其餘公司只須揭露氣候治理、風險管理與範疇一、二等基本資訊；第三階段公司暫時豁免範疇三揭露，可自願揭露。</p>
+            <p><strong>歐盟：</strong>大型企業依 CSRD 仍須揭露重大的範疇三排放。CountEmissionsEU（Regulation (EU) 2026/1030，2026 年 4 月通過）以 EN ISO 14083 為共同算法：
+              它<strong>不強制</strong>企業開始計算，但運輸服務的排放只要依合約、自願或其他法規計算並對外提供，就得用這套方法。主要條文自 <strong>2030 年 12 月 2 日</strong>起適用。</p>
           </li>
           <li class="plate">
             <p class="plate-tag">旅客與一般人</p>
@@ -947,7 +948,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           </li>
         </ul>
         <p class="caption">
-          法規時程依公開報導整理（金管會 IFRS 永續揭露準則接軌時程、歐盟 CSRD 簡化方案、CountEmissionsEU），整理時間為 2026 年 11 月；
+          法規時程依主管機關公告與法規原文整理（金管會與環境部 2026 年 9 月公告、Regulation (EU) 2026/1030 第 1、20 條），CSRD 依公開報導；整理時間為 2026 年 12 月；
           實際適用對象與年度，請以主管機關公告為準。本展只說明「為什麼需要這個數字」，不提供法遵建議。
         </p>
         <details class="more tw-reg">
@@ -1062,7 +1063,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <p class="caption">
           圖中數字取自 CLECAT／Umweltbundesamt 指南的案例 A。鐵路段顯示的強度是捨入後的 0.014 kg CO₂e/tkm，
           用它乘 5,000 tkm 會得 70.0 kg CO₂e；但來源在最終結果表回報的是 71.9 kg CO₂e。
-          <strong>這是來源文件不同章節之間的矛盾，來源本身未說明原因，本展不推測成因</strong>，只照實呈現並標出差異；
+          <strong>指南第 45 頁寫 70.0、第 48 頁寫 71.9，兩處不一致，來源沒有說明原因</strong>；用頁面顯示的精度無法重現 71.9（71.9 ÷ 5,000 ≈ 0.0144，可能來自未顯示的小數位，這是推測）。本展照實呈現並標出差異；
           展區 06 步驟 5 有完整說明。
         </p>
 </div>
@@ -1220,21 +1221,22 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           14083 把排放分成兩塊：<strong>營運排放</strong>（<button class="term" data-term="operation">Operation GHG Emissions</button>）是運具與轉運站<strong>實際運轉</strong>造成的——
           包含燃料燃燒、燃料洩漏，以及冷藏車與場站<strong>冷媒外洩</strong>；
           <strong>能源供應排放</strong>（<button class="term" data-term="energy-provision">Energy Provision GHG Emissions</button>）是燃料與電力在<strong>開採、生產、儲存、運輸到油箱之前</strong>就已經排的。
-          <strong>營運排放不等於排氣管排放</strong>：場站的照明、冷暖與冷藏設備也算在營運這一層。
+          <strong>營運排放不只是排氣管</strong>：轉運站現場燒的燃料、冷藏設備的冷媒外洩也算在營運這一層。場站照明與冷暖的用能同樣要納入，但如果用的是外購電力，發電的排放算在能源供應那一層。
           只盯著排氣管會低估，兩層加起來才是 14083 的<strong>總排放</strong>（<button class="term" data-term="total-ghg">Total GHG Emissions</button>）。
+          下面三個數字是案例 A <strong>整條運輸鏈</strong>（三段運輸＋兩個轉運站）合計的拆分。
         </p>
         <div class="fuelchain" role="group" aria-label="排放的兩層：能源供應排放與營運排放相加等於總排放">
           <div class="fc-seg fc-ep">
             <p class="fc-tag">能源供應排放</p>
-            <p class="fc-name">油井／開採 → 煉製 → 運輸到加油站</p>
-            <p class="fc-eg">柴油在被開採、煉製、送到加油站的過程中就已經排的碳</p>
+            <p class="fc-name">開採 → 煉製 → 運到加油站；發電</p>
+            <p class="fc-eg">柴油在開採、煉製、送到加油站時已經排的碳，以及貨列與場站用電在發電時排的碳</p>
             <p class="fc-num"><b>148.3</b> kg CO₂e</p>
           </div>
           <span class="fc-plus" aria-hidden="true">＋</span>
           <div class="fc-seg fc-op">
             <p class="fc-tag">營運排放</p>
             <p class="fc-name">燃料進入油箱／儲槽 → 運具與場站運轉</p>
-            <p class="fc-eg">卡車引擎燒掉那 30 公升柴油、冷藏車冷媒外洩、場站照明與冷暖排的碳</p>
+            <p class="fc-eg">卡車燒柴油、轉運站現場燒燃料、冷藏設備冷媒外洩排的碳</p>
             <p class="fc-num"><b>170.0</b> kg CO₂e</p>
           </div>
           <span class="fc-plus" aria-hidden="true">＝</span>
@@ -1258,8 +1260,8 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             <p class="caption">
               案例 A 的總排放 318.3 kg CO₂e 裡，
               營運排放是 170.0 kg CO₂e，能源供應排放是 148.3 kg CO₂e（＝ 318.3 − 170.0），後者約佔 <strong>47%</strong>。
-              而營運排放這 170.0 也不只來自排氣管：依指南的定義，它還包含<strong>轉運站等場站的照明與冷暖</strong>、
-              冷藏設備的<strong>冷媒洩漏</strong>，以及燃料在運轉過程中的<strong>洩漏</strong>。
+              營運排放 170.0 依指南拆成公路 162、轉運站 8；貨列用電，營運排放為 0，發電的排放算在能源供應。
+              依指南的定義，營運排放是<strong>燃料燃燒、燃料洩漏與冷媒外洩</strong>；轉運站用電（照明、冷藏）的排放也列在能源供應（指南第 31 頁例 1）。
             </p>
             <p class="caption">
               數字來源：CLECAT／Umweltbundesamt 指南案例 A 的報告摘要表（Table 14）明確給出
@@ -1297,7 +1299,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <p class="no">展區 05</p>
         <h2 id="s5Title">術語翻譯區：正式名稱、中文、白話、例子</h2>
         <p class="why">問題：標準裡的詞，字典查不到、查到了也看不懂。</p>
-        <p class="goal"><b>看完你會知道</b>標準裡最常見的 7 個詞，用白話怎麼說。</p>
+        <p class="goal"><b>看完你會知道</b>標準裡最常見的 7 個詞（全部共 23 個），用白話怎麼說。</p>
       </header>
       <div class="body">
         <p>
@@ -1419,8 +1421,8 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 <div class="more-body">
             <p class="caption sb-caveat">
               這裡的數字一律用上面列出的強度現算：貨列 0.014 kg CO₂e/tkm × 500 km × 10 t ＝ <strong>70.0</strong> kg CO₂e，
-              所以預設情境的總排放是 <strong>316.4</strong>。指南案例 A 同一欄寫的是 0.014 × 5,000 ＝ <strong>71.9</strong>、總計 <strong>318.3</strong>；
-              這是來源文件本身的矛盾（展區 04 與案例 A 步驟 5 有說明），本展不推測成因。
+              所以預設情境的總排放是 <strong>316.4</strong>。兩個數字都保留：<strong>318.3 是指南報告值</strong>（指南寫 0.014 × 5,000 ＝ 71.9），<strong>316.4 是依頁面顯示係數重算</strong>。
+              用顯示的 0.014 無法重現 71.9，差異可能來自未顯示的小數位（展區 04 與案例 A 步驟 5 有說明）。
               長條的長度代表該 TCE 占<strong>總排放</strong>的百分比，不是占最長那段的百分比。
             </p>
 </div>
@@ -1431,9 +1433,9 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <h3 class="sub">分配（Allocation）：同一台車載三批貨，誰排多少？</h3>
         <p>
           一台車同時載好幾批貨時，不能把整趟排放都算給其中一批，必須把排放「分」出去。
-          依指南對 14083 的說明，分配<strong>以實際質量為基礎</strong>是最常見的做法。
+          幾批貨走同一段路、距離相同時，依指南對 14083 的說明，可以<strong>依實際質量</strong>分配；各批貨走的距離不同時，指南改用<strong>噸公里</strong>（距離 × 貨重）當分配依據，不能直接照搬質量比例。
           更一般的原則（例如 ISO 14067 產品碳足跡）是：能避免分配就避免，避不開才用物理關係（例如質量），最後才用經濟價值；依質量分配就屬於物理分配。
-          下面自己拖動看看：三批貨各多重、各分到多少排放，以及如果改用「平均分配」會差多少。
+          下面三批貨走同一段路，自己拖動看看：各多重、各分到多少排放，以及如果改用「平均分配」會差多少。
         </p>
         <div class="alloc" id="alloc">
           <div class="alloc-vis" id="allocVis" aria-hidden="true"></div>
@@ -1451,7 +1453,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
               <input id="mC" type="range" min="1" max="10" step="1" value="6">
             </div>
             <div class="seg" role="group" aria-label="分配方式">
-              <button type="button" class="seg-btn is-on" data-key="mass" aria-pressed="true">依質量分配（14083 的做法）</button>
+              <button type="button" class="seg-btn is-on" data-key="mass" aria-pressed="true">依貨重比例（同一路段、同距離）</button>
               <button type="button" class="seg-btn" data-key="even" aria-pressed="false">平均分配（對照用）</button>
             </div>
           </div>
@@ -1494,7 +1496,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           </li>
           <li>
             <button type="button" class="quiz-btn" id="qb-5" aria-expanded="false" aria-controls="qa-5">為什麼只報告「車跑起來排多少」不夠？</button>
-            <div class="quiz-a" id="qa-5"><p>因為燃料在開採、煉製、運到油箱之前就已經排過一次（能源供應排放），案例 A 這部分約佔 47%。營運排放本身也不只來自排氣管，還包括轉運站照明冷暖與冷媒洩漏。14083 要兩層加在一起才是總排放。</p></div>
+            <div class="quiz-a" id="qa-5"><p>因為燃料在開採、煉製、運到油箱之前就已經排過一次（能源供應排放），案例 A 這部分約佔 47%。營運排放本身也不只來自排氣管，還包括轉運站現場燒的燃料與冷媒洩漏。14083 要兩層加在一起才是總排放。</p></div>
           </li>
         </ul>
         <div class="closing">
@@ -1558,12 +1560,16 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             <p class="ref-use">用途：作為「如何把委外運輸納入其他間接排放」的<strong>產業實務範例</strong>。它<strong>不是</strong> WRI／WBCSD 的 Scope 3 Standard 本身，本展不把它當作標準條文引用。</p>
           </li>
           <li>
-            <p class="ref-name"><a href="https://www.ezgreen.com.tw/post/%E4%B8%89%E9%9A%8E%E6%AE%B5%E6%8E%A5%E8%BB%8C%E6%B0%B8%E7%BA%8C%E6%8F%AD%E9%9C%B2%E6%BA%96%E5%89%87-2026-%E5%B9%B4-119-%E5%AE%B6%E7%99%BE%E5%84%84%E4%B8%8A%E5%B8%82%E6%AB%83%E5%85%88%E8%A1%8C" target="_blank" rel="noopener noreferrer">三階段接軌永續揭露準則：2026 年 119 家百億上市櫃先行（新聞整理）</a></p>
-            <p class="ref-use">用途：展區 03「誰需要 14083 的數字」中，台灣上市櫃公司接軌 IFRS 永續揭露準則的三階段時程，以及範疇三可延後一年揭露。屬新聞整理，正式內容以金管會公告為準。</p>
+            <p class="ref-name"><a href="https://esg.fsc.gov.tw/News/Detail/-%E6%8E%A5%E8%BB%8C%E5%9C%8B%E9%9A%9B-%E8%A1%8C%E7%A9%A9%E8%87%B4%E9%81%A0-%E7%92%B0%E5%A2%83%E9%83%A8-%E9%87%91%E7%AE%A1%E6%9C%83%E5%85%B1%E5%90%8C%E5%84%AA%E5%8C%96%E6%B0%B8%E7%BA%8C%E6%8F%AD%E9%9C%B2%E6%8E%A5%E8%BB%8C%E8%B7%AF%E5%BE%91-%E5%85%BC%E9%A1%A7%E8%B3%87%E8%A8%8A%E5%93%81%E8%B3%AA%E8%88%87%E7%94%A2%E6%A5%AD%E7%AB%B6%E7%88%AD%E5%8A%9B/" target="_blank" rel="noopener noreferrer">接軌國際、行穩致遠：環境部、金管會共同優化永續揭露接軌路徑（金管會永續專區，2026-09-23）</a></p>
+            <p class="ref-use">用途：展區 03「誰需要 14083 的數字」中，IFRS 永續揭露準則的強制適用範圍（實收資本額 20 億元以上或環境部納管）、其餘公司的基本揭露，以及第三階段暫時豁免範疇三。</p>
           </li>
           <li>
             <p class="ref-name"><a lang="en" href="https://newseuropa.eu/new-eu-rules-harmonising-transport-emissions-calculations-take-effect/" target="_blank" rel="noopener noreferrer">New EU rules harmonising transport emissions calculations take effect（News Europa, 2026-06-01）</a></p>
-            <p class="ref-use">用途：CountEmissionsEU（Regulation (EU) 2026/1030）的正式名稱、生效時間、自願性質，以及與 EN ISO 14083:2023 一致的說明。</p>
+            <p class="ref-use">用途：CountEmissionsEU 的新聞背景。適用範圍與日期以下一筆法規原文為準。</p>
+          </li>
+          <li>
+            <p class="ref-name"><a lang="en" href="https://eur-lex.europa.eu/eli/reg/2026/1030/oj/eng" target="_blank" rel="noopener noreferrer">Regulation (EU) 2026/1030 on greenhouse gas emissions accounting of transport services（EUR-Lex）</a></p>
+            <p class="ref-use">用途：第 1 條適用範圍（計算並對外提供運輸排放時適用，不強制開始計算）、第 3 條以 EN ISO 14083:2023 為共同方法、第 20 條自 2030 年 12 月 2 日起適用。</p>
           </li>
           <li>
             <p class="ref-name"><a lang="en" href="https://www.anthesisgroup.com/insights/scope-3-reporting-csrd/" target="_blank" rel="noopener noreferrer">CSRD Scope 3 Reporting Requirements: What's Mandatory, What's Changed（Anthesis, 2026）</a></p>
@@ -1585,11 +1591,11 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           </li>
         </ul>
         <div class="integrity">
-          <h3 class="sub">關於本展數字的三點說明</h3>
+          <h3 class="sub">關於本展數字的四點說明</h3>
           <ol>
             <li><strong>案例 A 的數值</strong>取自 CLECAT／Umweltbundesamt 指南中的實際範例計算，該指南是為說明 ISO 14083 用法而寫的公開出版品；它<strong>不是</strong>你公司或你貨物的實際排放。</li>
             <li><strong>案例 B 的距離與質量是教學假設</strong>，排放強度沿用案例 A 的示意值，只為了示範流程，<strong>不得</strong>作為正式排放因子或盤查結果使用。</li>
-            <li><strong>分配（Allocation）互動</strong>示範的是「依實際質量分配」的概念。真實計算還涉及載重、空返、多式聯運、一次／二次資料等規定，本展未涵蓋。</li>
+            <li><strong>分配（Allocation）互動</strong>示範的是同一路段、同距離時「依實際質量分配」的概念；各批貨距離不同時要改用噸公里。真實計算還涉及載重、空返、多式聯運、一次／二次資料等規定，本展未涵蓋。</li>
             <li><strong>「換運具、換距離」沙盒</strong>裡，貨列 0.014 與公路 0.150 kg CO₂e/tkm 沿用案例 A 的來源數據，海運 0.012 與空運 0.600 是<strong>本展自設的教學假設</strong>（介面已標記）；轉運 1.07 kg CO₂e/t 沿用案例 A。它用來觀察「鏈結構如何改變結果」，<strong>不是</strong>符合 ISO 14083 的正式盤查。</li>
           </ol>
           <p class="disclaimer">本展為教育與科普用途，內容為對公開資料的白話重述與教學示範，不構成正式盤查、查證、認證或法律建議。若需正式應用，請取得並依適用標準全文與主管機關指引辦理。</p>
@@ -1669,7 +1675,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 <p class="sr" id="tanLive" aria-live="polite"></p>
 <button type="button" class="tan-show" id="tanShow" hidden aria-label="叫出導覽吉祥物碳碳">碳碳</button>
 
-<script src="./assets/app.js?v=20261206a"></script>
+<script src="./assets/app.js?v=20261206b"></script>
 <script src="./assets/mascot.js?v=20261206a"></script>
 </body>
 </html>

@@ -342,7 +342,7 @@ function aiContext() {
   var red = (b.carbon_kg - o.carbon_kg) / b.carbon_kg;
   var L = [];
   L.push("情境：" + (last.scope === "parts" ? "汽車零件 13 種" : "原物料（鋼材、鋁材）") + "，單位：" + u + "。模擬資料（匿名供應商、模擬價格與路線），排放係數為 IPCC " + ((data.meta && data.meta.gwp_version) || "AR6") + " GWP100 的公開代理值（材料為國際 EPD／產業平均，運輸為 GLEC v3.1 預設值）。");
-  L.push("內部碳價：" + nf(last.cp) + " 元／t CO2e。比較基準：同一組限制、碳價 0。");
+  L.push("模擬內部碳價（非環境部碳費）：" + nf(last.cp) + " 元／t CO2e。比較基準：同一組限制、碳價 0。");
   L.push("限制：同一品項向同一家最多 " + Math.round(cfg.gamma * 100) + "%（也不超過產能）；每個品項向台灣在地供應商（B、C）至少 " + Math.round(cfg.local_min * 100) +
     "%；合作家數最多 " + cfg.max_suppliers + " 家；品質低於 " + cfg.min_quality + " 分的報價不進模型；要嘛不買、要嘛至少買到 MOQ；啟用一家供應商要付一次固定合作費。");
   L.push("供應商：" + data.suppliers.map(function (s) {
