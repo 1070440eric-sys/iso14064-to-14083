@@ -127,7 +127,11 @@ main{padding:0 0 40px;min-width:0}
 .route{margin-top:44px;border-top:2px solid var(--ink);padding-top:20px}
 .route h2{font-size:22px}
 .route-hint{font-size:14.5px;color:var(--muted)}
-.stops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:var(--rule)}
+.stops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule)}
+.stops li{display:flex}
+.stops li>a{flex:1}
+@media (max-width:760px){.stops{grid-template-columns:repeat(2,1fr)}.stops li:last-child{grid-column:1/-1}}
+@media (max-width:430px){.stops{grid-template-columns:1fr}}
 .stops a{display:block;background:var(--paper);padding:16px 16px 18px;text-decoration:none;min-height:112px;transition:background .18s}
 .stops a:hover{background:var(--paper-2)}
 .stops b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--signal)}
