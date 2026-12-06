@@ -60,10 +60,10 @@ function themeToggle() {
 /* ---------- 求解：一次只送一個給 worker，結果依參數快取 ---------- */
 var queue = Promise.resolve();
 var cache = new Map();
-function solve(cp, scope, cfg) {
-  var key = JSON.stringify([scope, cp, cfg]);
+function solve(cp, scope, cfg, snap) {
+  var key = JSON.stringify([scope, cp, cfg, demSig(snap, scope)]);
   if (cache.has(key)) { return cache.get(key); }
-  var p = queue.then(function () { return solveWithGLPK(glpk, data, cp, scope, cfg); });
+  var p = queue.then(function () { return solveWithGLPK(glpk, snap, cp, scope, cfg); });
   queue = p.catch(function () {});
   cache.set(key, p);
   p.catch(function () { cache.delete(key); });
@@ -76,26 +76,30 @@ function schedule() { clearTimeout(timer); timer = setTimeout(run, 90); }
 async function run() {
   var my = ++runSeq;
   var cp = state.cp, scope = state.scope, cfg = cfgOf();
+  var snap = snapshot();
+  var tot = snap.parts.filter(function (p) { return p.scope === scope; }).reduce(function (s, p) { return s + p.demand; }, 0);
+  if (tot <= 0) { renderNone(); return; }
   setStatus("求解中…", "busy");
   var t0 = performance.now(), base, opt;
   try {
-    base = await solve(0, scope, cfg);
-    opt = cp === 0 ? base : await solve(cp, scope, cfg);
+    base = await solve(0, scope, cfg, snap);
+    opt = cp === 0 ? base : await solve(cp, scope, cfg, snap);
   } catch (e) {
     if (my === runSeq) { setStatus("求解時發生錯誤：" + e.message, "error"); }
     console.error(e);
     return;
   }
   if (my !== runSeq) { return; }
-  if (base.status !== "optimal" || opt.status !== "optimal") { renderInfeasible(); return; }
+  if (base.status !== "optimal" || opt.status !== "optimal") { renderInfeasible(snap, scope, cfg); return; }
   if (base.violations.length || opt.violations.length) {
     setStatus("求解結果沒有通過限制檢查（" + base.violations.concat(opt.violations).slice(0, 3).join("、") + "），請回報計算組。", "error");
     return;
   }
-  var model = buildModel(data, cp, scope, cfg);
-  last = { cp: cp, scope: scope, cfg: cfg, base: base, opt: opt, model: model };
+  var model = buildModel(snap, cp, scope, cfg);
+  last = { cp: cp, scope: scope, cfg: cfg, base: base, opt: opt, model: model, data: snap };
   var ms = Math.max(1, Math.round(performance.now() - t0));
-  setStatus("碳價 " + nf(cp) + " 元／t CO₂e：已在你的瀏覽器裡求得最佳解（GLPK，約 " + nf(ms) + " ms）。比較對象是同一組限制、碳價 0 的基準。", "");
+  var nCh = demChanged(snap, scope).length;
+  setStatus("碳價 " + nf(cp) + " 元／t CO₂e：已在你的瀏覽器裡求得最佳解（GLPK，約 " + nf(ms) + " ms）。比較對象是同一組限制" + (nCh ? "、同一份自訂需求" : "") + "、碳價 0 的基準。", "");
   renderKpis();
   renderSplit();
   renderTable();
@@ -104,12 +108,104 @@ async function run() {
   ai.update();
 }
 
-function renderInfeasible() {
+function hideOut(msg) {
+  $("#dcKpis").hidden = true; $("#dcCheck").hidden = true; $("#dcSplit").hidden = true; $("#dcDetail").hidden = true;
+  $("#dcTbody").innerHTML = '<tr><td colspan="5" class="dc-empty">' + esc(msg) + "</td></tr>";
+}
+function renderInfeasible(snap, scope, cfg) {
   last = null;
   ai.update();
-  setStatus("在這組限制下找不到可行的訂單分配。常見原因：合作家數太少，但同一家又不能超過單一來源上限；或在地比例太高。請放寬「進階」裡的限制。", "error");
-  $("#dcKpis").hidden = true; $("#dcCheck").hidden = true; $("#dcSplit").hidden = true; $("#dcDetail").hidden = true;
-  $("#dcTbody").innerHTML = '<tr><td colspan="5" class="dc-empty">這組限制沒有可行解</td></tr>';
+  var bad = snap ? demHints(snap, scope, cfg) : [], u = unitOf(scope);
+  if (bad.length) {
+    setStatus("這些品項的數量排不出可行的分配：" + bad.map(function (b) {
+      return b.p.name + " " + nf(b.p.demand) + " " + u + "（各家最小訂購量 " + b.moq + "，可買上限合計 " + nf(b.cap) + "）";
+    }).join("；") + "。數量太小時，分給兩家後達不到最小訂購量；太大則超過產能。請調整「採購需求」或放寬「進階」限制。", "error");
+  } else {
+    setStatus("在這組限制下找不到可行的訂單分配。常見原因：合作家數太少，但同一家又不能超過單一來源上限；或在地比例太高。請放寬「進階」裡的限制。", "error");
+  }
+  hideOut("這組需求與限制沒有可行解");
+}
+function renderNone() {
+  last = null;
+  ai.update();
+  setStatus("這次沒有要買的品項：請在「採購需求」至少填一項數量。", "error");
+  hideOut("沒有要買的品項");
+}
+
+/* ---------- 採購需求：每個品項的數量可以改，0 = 這次不買 ---------- */
+var DEM0 = {};
+function snapshot() { return Object.assign({}, data, { parts: data.parts.map(function (p) { return Object.assign({}, p); }) }); }
+function demSig(snap, scope) { return snap.parts.filter(function (p) { return p.scope === scope; }).map(function (p) { return p.demand; }).join(","); }
+function demChanged(snap, scope) { return snap.parts.filter(function (p) { return p.scope === scope && p.demand !== DEM0[p.id]; }); }
+/* 單一品項能不能排出解：在合作家數內找一組供應商，同時滿足需求、產能、單一來源上限、最小訂購量與在地比例 */
+function demHints(snap, scope, cfg) {
+  var m = buildModel(snap, 0, scope, cfg), S = {}, out = [];
+  snap.suppliers.forEach(function (s) { S[s.id] = s; });
+  snap.parts.filter(function (p) { return p.scope === scope && p.demand > 0; }).forEach(function (p) {
+    var offs = m.offers.filter(function (o) { return o.part === p.id; }).map(function (o) {
+      return { c: Math.min(o.capacity, Math.floor(cfg.gamma * p.demand + 1e-9)), m: o.moq, loc: S[o.supplier].local };
+    });
+    var need = Math.ceil(cfg.local_min * p.demand - 1e-9), ok = false;
+    for (var mask = 1; mask < (1 << offs.length) && !ok; mask++) {
+      var k = 0, c = 0, mm = 0, lc = 0, valid = true;
+      for (var i = 0; i < offs.length; i++) {
+        if (!(mask & (1 << i))) { continue; }
+        k++; c += offs[i].c; mm += offs[i].m; if (offs[i].loc) { lc += offs[i].c; }
+        if (offs[i].m > offs[i].c) { valid = false; }
+      }
+      ok = valid && k <= cfg.max_suppliers && c >= p.demand && mm <= p.demand && lc >= need;
+    }
+    if (!ok) {
+      var moqs = offs.map(function (o) { return o.m; });
+      out.push({ p: p, moq: nf(Math.min.apply(null, moqs)) + (Math.min.apply(null, moqs) === Math.max.apply(null, moqs) ? "" : "–" + nf(Math.max.apply(null, moqs))),
+        cap: offs.reduce(function (s, o) { return s + o.c; }, 0) });
+    }
+  });
+  return out;
+}
+function renderDemand() {
+  var u = unitOf(state.scope), step = state.scope === "parts" ? 100 : 500;
+  $("#dcDemList").innerHTML = data.parts.filter(function (p) { return p.scope === state.scope; }).map(function (p) {
+    return '<label class="dc-dem-row' + (p.demand !== DEM0[p.id] ? " is-mod" : "") + '"><span class="dc-dem-name">' + esc(p.name) +
+      "<small>" + esc(p.id) + "・預設 " + nf(DEM0[p.id]) + " " + u + "</small></span>" +
+      '<input type="number" inputmode="numeric" min="0" step="' + step + '" value="' + p.demand + '" data-part="' + esc(p.id) +
+      '" aria-label="' + esc(p.name) + "採購量（" + u + "）\"></label>";
+  }).join("");
+  demNote();
+}
+function demNote() {
+  var u = unitOf(state.scope), ps = data.parts.filter(function (p) { return p.scope === state.scope; });
+  var tot = ps.reduce(function (s, p) { return s + p.demand; }, 0), tot0 = ps.reduce(function (s, p) { return s + DEM0[p.id]; }, 0);
+  var ch = ps.filter(function (p) { return p.demand !== DEM0[p.id]; }), off = ps.filter(function (p) { return p.demand === 0; }).length;
+  $("#dcDemNote").textContent = ch.length
+    ? "已改 " + ch.length + " 項" + (off ? "（其中 " + off + " 項不買）" : "") + "，合計 " + nf(tot) + " " + u + "（預設 " + nf(tot0) + "）。"
+    : "目前是預設需求，合計 " + nf(tot0) + " " + u + "。";
+  $("#dcDemSum").textContent = ch.length ? "（已自訂 " + ch.length + " 項）" : "";
+}
+function bindDemand() {
+  data.parts.forEach(function (p) { DEM0[p.id] = p.demand; });
+  var list = $("#dcDemList");
+  list.addEventListener("input", function (e) {
+    var el = e.target.closest("input[data-part]"); if (!el) { return; }
+    var v = Number(el.value);
+    if (el.value === "" || !Number.isFinite(v) || v < 0 || Math.floor(v) !== v) { return; }
+    var p = data.parts.find(function (x) { return x.id === el.getAttribute("data-part"); });
+    p.demand = v;
+    el.closest(".dc-dem-row").classList.toggle("is-mod", v !== DEM0[p.id]);
+    demNote();
+    schedule();
+  });
+  list.addEventListener("change", function (e) {
+    var el = e.target.closest("input[data-part]"); if (!el) { return; }
+    var p = data.parts.find(function (x) { return x.id === el.getAttribute("data-part"); });
+    if (String(p.demand) !== el.value) { el.value = String(p.demand); }
+  });
+  $("#resetDem").addEventListener("click", function () {
+    data.parts.forEach(function (p) { p.demand = DEM0[p.id]; });
+    renderDemand();
+    schedule();
+  });
+  renderDemand();
 }
 
 /* ---------- KPI ---------- */
@@ -187,7 +283,8 @@ function renderSplit() {
 }
 
 /* ---------- 逐項表 ---------- */
-function partsInScope() { return data.parts.filter(function (p) { return p.scope === last.scope; }); }
+function curParts() { return (last && last.data ? last.data : data).parts; }
+function partsInScope() { return curParts().filter(function (p) { return p.scope === last.scope; }); }
 function perPart(alloc, partId) {
   var by = {};
   data.suppliers.forEach(function (s) { by[s.id] = 0; });
@@ -230,7 +327,7 @@ function selectPart(id) {
 /* ---------- 單項細節：比含碳單價 ---------- */
 function renderDetail() {
   var pid = state.part[last.scope];
-  var part = data.parts.find(function (p) { return p.id === pid; });
+  var part = curParts().find(function (p) { return p.id === pid; });
   if (!part) { $("#dcDetail").hidden = true; return; }
   var u = unitOf(last.scope), cp = last.cp, gamma = last.cfg.gamma;
   var inModel = {};
@@ -287,7 +384,7 @@ function renderDetail() {
 /* ---------- 運輸段：把每家路線拆成 TCE ---------- */
 function renderLegs() {
   var pid = state.part[last.scope];
-  var part = data.parts.find(function (p) { return p.id === pid; });
+  var part = curParts().find(function (p) { return p.id === pid; });
   if (!part) { return; }
   var u = unitOf(last.scope), f = data.factors;
   $("#legsPart").textContent = part.name + "（" + part.id + "）";
@@ -343,6 +440,10 @@ function aiContext() {
   var L = [];
   L.push("情境：" + (last.scope === "parts" ? "汽車零件 13 種" : "原物料（鋼材、鋁材）") + "，單位：" + u + "。模擬資料（匿名供應商、模擬價格與路線），排放係數為 IPCC " + ((data.meta && data.meta.gwp_version) || "AR6") + " GWP100 的公開代理值（材料為國際 EPD／產業平均，運輸為 GLEC v3.1 預設值）。");
   L.push("模擬內部碳價（非環境部碳費）：" + nf(last.cp) + " 元／t CO2e。比較基準：同一組限制、碳價 0。");
+  var dch = demChanged(last.data, last.scope);
+  if (dch.length) {
+    L.push("採購需求已由使用者自訂：" + dch.map(function (p) { return p.name + " " + (p.demand ? nf(p.demand) + " " + u : "不買") + "（預設 " + nf(DEM0[p.id]) + "）"; }).join("；") + "。");
+  }
   L.push("限制：同一品項向同一家最多 " + Math.round(cfg.gamma * 100) + "%（也不超過產能）；每個品項向台灣在地供應商（B、C）至少 " + Math.round(cfg.local_min * 100) +
     "%；合作家數最多 " + cfg.max_suppliers + " 家；品質低於 " + cfg.min_quality + " 分的報價不進模型；要嘛不買、要嘛至少買到 MOQ；啟用一家供應商要付一次固定合作費。");
   L.push("供應商：" + data.suppliers.map(function (s) {
@@ -373,7 +474,7 @@ function aiContext() {
   if (changed.length) { L.push("換了供應商的品項："); changed.forEach(function (p) { block(p, "* "); }); }
   else { L.push("換了供應商的品項：無（分配和基準相同）"); }
   if (same.length) { L.push("分配沒變的品項：" + same.map(function (p) { return p.id + " " + p.name; }).join("、")); }
-  var sp = data.parts.find(function (p) { return p.id === sel; });
+  var sp = curParts().find(function (p) { return p.id === sel; });
   if (sp && changed.indexOf(sp) < 0 && sp.scope === last.scope) { block(sp, "使用者目前在看的品項："); }
   else if (sp) { L.push("使用者目前在看的品項：" + sp.id + " " + sp.name); }
   if (last.cp > 0) {
@@ -414,6 +515,7 @@ function bind() {
     b.addEventListener("click", function () {
       state.scope = b.getAttribute("data-scope");
       $$(".dc-scope .case-tab").forEach(function (x) { var on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+      renderDemand();
       schedule();
     });
   });
@@ -461,6 +563,7 @@ async function init() {
     return;
   }
   bind();
+  bindDemand();
   ai = initAI(aiContext);
   run();
 }

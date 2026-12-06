@@ -8,7 +8,7 @@
 <meta name="description" content="把 ISO 14083 運輸鏈算法放進採購決策：13 種汽車零件、3 家模擬供應商，拉動內部碳價，看最佳化模型怎麼重新分配訂單，以及排放與成本各變多少。">
 <link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
 <link rel="stylesheet" href="./assets/styles.css?v=20261205a">
-<link rel="stylesheet" href="./assets/decision.css?v=20261205e">
+<link rel="stylesheet" href="./assets/decision.css?v=20261206a">
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
 try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
 </head>
@@ -97,6 +97,16 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
                 <button type="button" class="case-tab" data-scope="raw" aria-pressed="false">原物料｜鋼材、鋁材 18,000 kg</button>
               </div>
             </fieldset>
+
+            <details class="more dc-adv dc-dem" id="dcDem">
+              <summary>採購需求：自己決定買哪些、買多少<span id="dcDemSum"></span></summary>
+              <div class="more-body">
+                <p class="caption">預設是計算組的模擬需求。改了數量，基準（碳價 0）和最佳解會用同一份需求重算；填 0 就是這次不買。
+                  數量太小可能排不出解：單一來源上限會逼著一個品項至少分給兩家，每家又都要達到最小訂購量。</p>
+                <div class="dc-dem-list" id="dcDemList"></div>
+                <p class="caption"><span id="dcDemNote"></span><button type="button" class="linkish" id="resetDem">恢復預設數量</button></p>
+              </div>
+            </details>
 
             <details class="more dc-adv">
               <summary>進階：改採購限制（預設值與計算組相同）</summary>
@@ -290,7 +300,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   </main>
 </div>
 
-<script type="module" src="./assets/decision.js?v=20261206a"></script>
+<script type="module" src="./assets/decision.js?v=20261206b"></script>
 <script>
 /* 直接點開本機檔案（file://）時，瀏覽器不會執行模組，試算台就不會啟動；給一句看得懂的提示 */
 setTimeout(function () {

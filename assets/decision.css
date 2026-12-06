@@ -33,6 +33,16 @@
 .dc-adv-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 22px;padding-top:14px}
 .dc-adv-body .caption{grid-column:1/-1;margin-top:0}
 .dc-adv-body input[type=range]{width:100%}
+.dc-dem .more-body{padding-top:10px}
+.dc-dem summary span{color:var(--signal);font-weight:600;margin-left:4px}
+.dc-dem-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 24px;margin:8px 0 4px}
+.dc-dem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--rule-soft)}
+.dc-dem-name{display:flex;flex-direction:column;font-size:14px;line-height:1.35}
+.dc-dem-name small{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.dc-dem-row input{width:8em;flex:none;font:14px var(--mono);text-align:right;padding:5px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink)}
+.dc-dem-row input:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
+.dc-dem-row.is-mod .dc-dem-name{color:var(--signal);font-weight:600}
+.dc-dem-row.is-mod input{border-color:var(--signal)}
 .linkish{background:none;border:0;padding:0 0 0 8px;color:var(--sea);text-decoration:underline;cursor:pointer;font-size:inherit}
 .linkish:hover{color:var(--signal)}
 
