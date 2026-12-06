@@ -4,7 +4,7 @@
    - 求解：assets/vendor/glpk/glpk.js（glpk.js 4.0.2，GPL-3.0，原檔未改），在瀏覽器內執行
    這支檔案只負責介面：讀資料、呼叫求解、把結果畫出來。 */
 import { buildModel, solveWithGLPK, transport } from "./calc/calculation.mjs";
-import { initAI } from "./decision-ai.js?v=20261206b";
+import { initAI } from "./decision-ai.js?v=20261206c";
 
 window.__dcBoot = true;
 
@@ -430,7 +430,8 @@ function offerLine(o, part) {
   var cp = last.cp, b = last.base.allocation[o.id] || 0, x = last.opt.allocation[o.id] || 0;
   var ub = Math.min(o.capacity, Math.floor(last.cfg.gamma * part.demand + 1e-9));
   return "    " + o.supplier + "：單價 " + nf(o.price, 1) + " 元、材料排放 " + nf(o.e, 3) + " kg、運輸排放 " + nf(o.t, 4) +
-    " kg、含碳單價 " + nf(o.price + cp * (o.e + o.t) / 1000, 2) + " 元、MOQ " + nf(o.moq) + "、可買上限 " + nf(ub) +
+    " kg、含碳單價 " + nf(o.price + cp * (o.e + o.t) / 1000, 2) + " 元、MOQ " + nf(o.moq) + "、產能 " + nf(o.capacity) +
+    "、可買上限 " + nf(ub) + (ub < o.capacity ? "（需求量的 " + Math.round(last.cfg.gamma * 100) + "%，不是產能上限）" : "（受產能限制）") +
     "；訂購量 基準 " + nf(b) + " → 目前 " + nf(x);
 }
 function aiContext() {
@@ -444,7 +445,7 @@ function aiContext() {
   if (dch.length) {
     L.push("採購需求已由使用者自訂：" + dch.map(function (p) { return p.name + " " + (p.demand ? nf(p.demand) + " " + u : "不買") + "（預設 " + nf(DEM0[p.id]) + "）"; }).join("；") + "。");
   }
-  L.push("限制：同一品項向同一家最多 " + Math.round(cfg.gamma * 100) + "%（也不超過產能）；每個品項向台灣在地供應商（B、C）至少 " + Math.round(cfg.local_min * 100) +
+  L.push("限制：同一品項向同一家最多買該品項需求量的 " + Math.round(cfg.gamma * 100) + "%，也不能超過那家的產能；每個品項向台灣在地供應商（B、C）至少 " + Math.round(cfg.local_min * 100) +
     "%；合作家數最多 " + cfg.max_suppliers + " 家；品質低於 " + cfg.min_quality + " 分的報價不進模型；要嘛不買、要嘛至少買到 MOQ；啟用一家供應商要付一次固定合作費。");
   L.push("供應商：" + data.suppliers.map(function (s) {
     return s.id + "＝" + s.region + "（" + (s.local ? "台灣在地" : "非在地，海運進口，運輸鏈有兩次轉運") + "，固定合作費 " + nf(s.fixed) + " 元，品質 " + s.quality + " 分）";

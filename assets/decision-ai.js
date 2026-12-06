@@ -17,7 +17,7 @@ var SYSTEM = [
   "規則：",
   "1. 只能引用使用者訊息裡「試算結果」提供的數字，不可以自己算新數字、估計或編造數據；需要的數字資料裡沒有，就直說沒有。",
   "2. 訂單分配是混合整數規劃（MILP）求出的最佳解。你只解釋為什麼會這樣分，不要說是 AI 做的決定，也不要提出不同的數字。",
-  "3. 用繁體中文（台灣用語），白話、精簡：先講結論，再講原因；預設 250 字以內，可以條列。",
+  "3. 用繁體中文（台灣用語），白話、精簡：先講結論，再講原因；預設 250 字以內，可以條列。只用一般文字和 Markdown 粗體、條列，不要用 LaTeX 或 $…$ 數學語法，箭頭直接寫 →。",
   "4. 這是模擬資料（匿名供應商、模擬價格與路線、公開代理係數），需要時用一句話提醒即可。",
   "5. 問題跟這次試算無關時，簡短回答後拉回試算。"
 ].join("\n");
@@ -27,12 +27,37 @@ function load(k, d) { try { var v = localStorage.getItem(k); return v === null ?
 function save(k, v) { try { if (v === null) { localStorage.removeItem(k); } else { localStorage.setItem(k, v); } } catch (e) {} }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
-/* 模型回覆是 Markdown；只轉粗體、條列與換行，其餘一律當純文字 */
+/* 模型有時會用 LaTeX 寫箭頭、乘號或下標（$\rightarrow$、CO$_2$），換成一般字元。
+   只處理看起來像 LaTeX 的 $…$（裡面有反斜線指令或下標），NT$2,100 這類金額不會被動到 */
+var TEX = { rightarrow: "→", to: "→", longrightarrow: "→", Rightarrow: "⇒", implies: "⇒", leftarrow: "←", leftrightarrow: "↔",
+  uparrow: "↑", downarrow: "↓", times: "×", cdot: "·", le: "≤", leq: "≤", ge: "≥", geq: "≥", approx: "≈", ne: "≠", neq: "≠",
+  pm: "±", sim: "～", "%": "%" };
+function sub(d) { return d.replace(/\d/g, function (c) { return "₀₁₂₃₄₅₆₇₈₉".charAt(+c); }); }
+function sup(d) { return d.replace(/\d/g, function (c) { return "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(+c); }); }
+function tex(s) {
+  function conv(t) {
+    return t.replace(/\\(?:text|textrm|textbf|mathrm|mathbf)\{([^{}]*)\}/g, "$1")
+      .replace(/\\([A-Za-z]+|%)/g, function (m, k) { return TEX.hasOwnProperty(k) ? TEX[k] : m; })
+      .replace(/_\{?(\d+)\}?/g, function (m, d) { return sub(d); })
+      .replace(/\^\{?(\d+)\}?/g, function (m, d) { return sup(d); })
+      .replace(/\\[,;! ]/g, " ").replace(/[{}]/g, "");
+  }
+  s = s.replace(/\$\$?([^$\n]{1,120}?)\$\$?/g, function (all, inner) {
+    if (!/\\[A-Za-z%]|[_^]\{?\d/.test(inner)) { return all; }
+    var t = conv(inner);
+    return /\\[A-Za-z]/.test(t) ? all : t.trim();
+  });
+  return s.replace(/\\(rightarrow|Rightarrow|leftarrow|times|leq?|geq?|approx|neq?|pm|cdot)(?![A-Za-z])/g, function (m, k) { return TEX[k]; })
+    .replace(/\\%/g, "%");
+}
+
+/* 模型回覆是 Markdown；只轉粗體、斜體、條列與換行，其餘一律當純文字 */
 function md(s) {
   var out = [], list = false;
-  esc(s).split(/\n/).forEach(function (line) {
+  esc(tex(s)).split(/\n/).forEach(function (line) {
     var m = line.match(/^\s*(?:[-*•]|\d+[.)、])\s+(.*)$/);
-    var t = (m ? m[1] : line).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/^#{1,4}\s*/, "");
+    var t = (m ? m[1] : line).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*(?![*\w])/g, "$1<em>$2</em>").replace(/^#{1,4}\s*/, "");
     if (m) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + t + "</li>"); return; }
     if (list) { out.push("</ul>"); list = false; }
     if (t.trim()) { out.push("<p>" + t + "</p>"); }
