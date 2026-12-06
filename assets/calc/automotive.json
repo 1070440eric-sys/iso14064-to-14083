@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "4.0-AR6",
+    "version": "4.1-AR6-8suppliers",
     "gwp_version": "AR6",
     "gwp_horizon_years": 100,
     "label": "汽車零件材料子組件模擬案例（非裕隆真實資料）",
@@ -188,6 +188,21 @@
       "conversion": "native_AR6",
       "source_detail": "GLEC Framework v3.1 (2024) Table 14 container vessels, Intra NE Asia dry: TTW 0.0975 + WTT 0.0174 = WTW 0.1149 kgCO2e/TEU-km; GLEC standard 10 t/TEU",
       "method_source": "https://www.climatiq.io/data/emission-factor/d86965b3-848c-84de-8b62-1bd236fd766f"
+    },
+    "sea_se_ne": {
+      "name": "乾貨貨櫃船（東南亞—東北亞）",
+      "value": 0.01028,
+      "unit": "kgCO2e/tkm",
+      "source": "https://www.climatiq.io/data/emission-factor/9a1e87ab-e472-83e3-aa29-83f7d3bf44ae",
+      "year": 2024,
+      "note": "供應商 D（越南）海運用；距離為 Fluent Cargo 港到港航線距離。",
+      "raw": "GLEC v3.1 SE Asia to-from NE Asia container (dry) WTW 0.1028 kgCO2e/TEU-km ÷ 10 t/TEU",
+      "gwp_version": "AR6",
+      "gwp_horizon_years": 100,
+      "status": "published_default",
+      "conversion": "native_AR6",
+      "source_detail": "GLEC Framework v3.1 Table 14 container vessels, SE Asia to-from NE Asia dry: TTW 0.0872 + WTT 0.0156 = WTW 0.1028 kgCO2e/TEU-km; GLEC standard 10 t/TEU",
+      "method_source": "https://www.climatiq.io/data/emission-factor/9a1e87ab-e472-83e3-aa29-83f7d3bf44ae"
     },
     "hub": {
       "name": "貨櫃轉運站",
@@ -381,6 +396,46 @@
       "local": true,
       "fixed": 72000,
       "quality": 89
+    },
+    {
+      "id": "D",
+      "name": "模擬供應商 D",
+      "region": "越南南部",
+      "local": false,
+      "fixed": 53000,
+      "quality": 83
+    },
+    {
+      "id": "E",
+      "name": "模擬供應商 E",
+      "region": "日本中部",
+      "local": false,
+      "fixed": 53000,
+      "quality": 91
+    },
+    {
+      "id": "F",
+      "name": "模擬供應商 F",
+      "region": "台灣北部",
+      "local": true,
+      "fixed": 48000,
+      "quality": 90
+    },
+    {
+      "id": "G",
+      "name": "模擬供應商 G",
+      "region": "台灣中部",
+      "local": true,
+      "fixed": 72000,
+      "quality": 86
+    },
+    {
+      "id": "H",
+      "name": "模擬供應商 H",
+      "region": "韓國東南部",
+      "local": false,
+      "fixed": 53000,
+      "quality": 88
     }
   ],
   "routes": {
@@ -427,6 +482,112 @@
         "kind": "leg",
         "name": "南部工廠→中部車廠",
         "distance_km": 170,
+        "factor": "road"
+      }
+    ],
+    "D": [
+      {
+        "kind": "leg",
+        "name": "越南工廠→胡志明港",
+        "distance_km": 30,
+        "factor": "road"
+      },
+      {
+        "kind": "hub",
+        "name": "出發港轉運",
+        "factor": "hub"
+      },
+      {
+        "kind": "leg",
+        "name": "胡志明港→台中港",
+        "distance_km": 2300,
+        "factor": "sea_se_ne"
+      },
+      {
+        "kind": "hub",
+        "name": "台中港轉運",
+        "factor": "hub"
+      },
+      {
+        "kind": "leg",
+        "name": "台中港→中部車廠",
+        "distance_km": 35,
+        "factor": "road"
+      }
+    ],
+    "E": [
+      {
+        "kind": "leg",
+        "name": "日本工廠→名古屋港",
+        "distance_km": 50,
+        "factor": "road"
+      },
+      {
+        "kind": "hub",
+        "name": "出發港轉運",
+        "factor": "hub"
+      },
+      {
+        "kind": "leg",
+        "name": "名古屋港→台中港",
+        "distance_km": 2230,
+        "factor": "sea"
+      },
+      {
+        "kind": "hub",
+        "name": "台中港轉運",
+        "factor": "hub"
+      },
+      {
+        "kind": "leg",
+        "name": "台中港→中部車廠",
+        "distance_km": 35,
+        "factor": "road"
+      }
+    ],
+    "F": [
+      {
+        "kind": "leg",
+        "name": "北部工廠→中部車廠",
+        "distance_km": 130,
+        "factor": "road"
+      }
+    ],
+    "G": [
+      {
+        "kind": "leg",
+        "name": "中部再生料廠→中部車廠",
+        "distance_km": 25,
+        "factor": "road"
+      }
+    ],
+    "H": [
+      {
+        "kind": "leg",
+        "name": "韓國工廠→蔚山港",
+        "distance_km": 40,
+        "factor": "road"
+      },
+      {
+        "kind": "hub",
+        "name": "出發港轉運",
+        "factor": "hub"
+      },
+      {
+        "kind": "leg",
+        "name": "蔚山港→台中港",
+        "distance_km": 1590,
+        "factor": "sea"
+      },
+      {
+        "kind": "hub",
+        "name": "台中港轉運",
+        "factor": "hub"
+      },
+      {
+        "kind": "leg",
+        "name": "台中港→中部車廠",
+        "distance_km": 35,
         "factor": "road"
       }
     ]
@@ -499,6 +660,121 @@
       "shipment_weight_kg": 8,
       "route": "C",
       "recycled_share": 0.65,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P01_D",
+      "part": "P01",
+      "supplier": "D",
+      "price": 1909.5,
+      "quality": 83,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 6.4
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 1.6
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P01_E",
+      "part": "P01",
+      "supplier": "E",
+      "price": 1938.0,
+      "quality": 91,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 4.0
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 4.0
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P01_F",
+      "part": "P01",
+      "supplier": "F",
+      "price": 1913.3,
+      "quality": 90,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 6.0
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 2.0
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P01_G",
+      "part": "P01",
+      "supplier": "G",
+      "price": 1968.4,
+      "quality": 86,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 1.6
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 6.4
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P01_H",
+      "part": "P01",
+      "supplier": "H",
+      "price": 1922.8,
+      "quality": 88,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 5.2
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 2.8
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "H",
+      "recycled_share": 0.35,
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
@@ -595,6 +871,161 @@
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
+      "id": "P02_D",
+      "part": "P02",
+      "supplier": "D",
+      "price": 4221.0,
+      "quality": 83,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 11.2
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 2.8
+        },
+        {
+          "factor": "cu_v",
+          "mass_kg": 3.2
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 0.8
+        }
+      ],
+      "shipment_weight_kg": 18,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P02_E",
+      "part": "P02",
+      "supplier": "E",
+      "price": 4284.0,
+      "quality": 91,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 7.0
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 7.0
+        },
+        {
+          "factor": "cu_v",
+          "mass_kg": 2.0
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 2.0
+        }
+      ],
+      "shipment_weight_kg": 18,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P02_F",
+      "part": "P02",
+      "supplier": "F",
+      "price": 4229.4,
+      "quality": 90,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 10.5
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 3.5
+        },
+        {
+          "factor": "cu_v",
+          "mass_kg": 3.0
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 1.0
+        }
+      ],
+      "shipment_weight_kg": 18,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P02_G",
+      "part": "P02",
+      "supplier": "G",
+      "price": 4351.2,
+      "quality": 86,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 2.8
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 11.2
+        },
+        {
+          "factor": "cu_v",
+          "mass_kg": 0.8
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 3.2
+        }
+      ],
+      "shipment_weight_kg": 18,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P02_H",
+      "part": "P02",
+      "supplier": "H",
+      "price": 4250.4,
+      "quality": 88,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 9.1
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 4.9
+        },
+        {
+          "factor": "cu_v",
+          "mass_kg": 2.6
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 1.4
+        }
+      ],
+      "shipment_weight_kg": 18,
+      "route": "H",
+      "recycled_share": 0.35,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
       "id": "P03_A",
       "part": "P03",
       "supplier": "A",
@@ -661,6 +1092,121 @@
       "shipment_weight_kg": 7,
       "route": "C",
       "recycled_share": 0.65,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P03_D",
+      "part": "P03",
+      "supplier": "D",
+      "price": 2311.5,
+      "quality": 83,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 5.6
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 1.4
+        }
+      ],
+      "shipment_weight_kg": 7,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P03_E",
+      "part": "P03",
+      "supplier": "E",
+      "price": 2346.0,
+      "quality": 91,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 3.5
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 3.5
+        }
+      ],
+      "shipment_weight_kg": 7,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P03_F",
+      "part": "P03",
+      "supplier": "F",
+      "price": 2316.1,
+      "quality": 90,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 5.25
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 1.75
+        }
+      ],
+      "shipment_weight_kg": 7,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P03_G",
+      "part": "P03",
+      "supplier": "G",
+      "price": 2382.8,
+      "quality": 86,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 1.4
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 5.6
+        }
+      ],
+      "shipment_weight_kg": 7,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P03_H",
+      "part": "P03",
+      "supplier": "H",
+      "price": 2327.6,
+      "quality": 88,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 4.55
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 2.45
+        }
+      ],
+      "shipment_weight_kg": 7,
+      "route": "H",
+      "recycled_share": 0.35,
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
@@ -733,6 +1279,121 @@
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
+      "id": "P04_D",
+      "part": "P04",
+      "supplier": "D",
+      "price": 1306.5,
+      "quality": 83,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 9.6
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 2.4
+        }
+      ],
+      "shipment_weight_kg": 12,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P04_E",
+      "part": "P04",
+      "supplier": "E",
+      "price": 1326.0,
+      "quality": 91,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 6.0
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 6.0
+        }
+      ],
+      "shipment_weight_kg": 12,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P04_F",
+      "part": "P04",
+      "supplier": "F",
+      "price": 1309.1,
+      "quality": 90,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 9.0
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 3.0
+        }
+      ],
+      "shipment_weight_kg": 12,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P04_G",
+      "part": "P04",
+      "supplier": "G",
+      "price": 1346.8,
+      "quality": 86,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 2.4
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 9.6
+        }
+      ],
+      "shipment_weight_kg": 12,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P04_H",
+      "part": "P04",
+      "supplier": "H",
+      "price": 1315.6,
+      "quality": 88,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 7.8
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 4.2
+        }
+      ],
+      "shipment_weight_kg": 12,
+      "route": "H",
+      "recycled_share": 0.35,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
       "id": "P05_A",
       "part": "P05",
       "supplier": "A",
@@ -787,6 +1448,101 @@
       "shipment_weight_kg": 6,
       "route": "C",
       "recycled_share": 0.65,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P05_D",
+      "part": "P05",
+      "supplier": "D",
+      "price": 783.9,
+      "quality": 83,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "iron",
+          "mass_kg": 6
+        }
+      ],
+      "shipment_weight_kg": 6,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P05_E",
+      "part": "P05",
+      "supplier": "E",
+      "price": 795.6,
+      "quality": 91,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "iron",
+          "mass_kg": 6
+        }
+      ],
+      "shipment_weight_kg": 6,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P05_F",
+      "part": "P05",
+      "supplier": "F",
+      "price": 785.46,
+      "quality": 90,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "iron",
+          "mass_kg": 6
+        }
+      ],
+      "shipment_weight_kg": 6,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P05_G",
+      "part": "P05",
+      "supplier": "G",
+      "price": 808.08,
+      "quality": 86,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "iron",
+          "mass_kg": 6
+        }
+      ],
+      "shipment_weight_kg": 6,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P05_H",
+      "part": "P05",
+      "supplier": "H",
+      "price": 789.36,
+      "quality": 88,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "iron",
+          "mass_kg": 6
+        }
+      ],
+      "shipment_weight_kg": 6,
+      "route": "H",
+      "recycled_share": 0.35,
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
@@ -859,6 +1615,121 @@
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
+      "id": "P06_D",
+      "part": "P06",
+      "supplier": "D",
+      "price": 2613.0,
+      "quality": 83,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 7.2
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 1.8
+        }
+      ],
+      "shipment_weight_kg": 9,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P06_E",
+      "part": "P06",
+      "supplier": "E",
+      "price": 2652.0,
+      "quality": 91,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 4.5
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 4.5
+        }
+      ],
+      "shipment_weight_kg": 9,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P06_F",
+      "part": "P06",
+      "supplier": "F",
+      "price": 2618.2,
+      "quality": 90,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 6.75
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 2.25
+        }
+      ],
+      "shipment_weight_kg": 9,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P06_G",
+      "part": "P06",
+      "supplier": "G",
+      "price": 2693.6,
+      "quality": 86,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 1.8
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 7.2
+        }
+      ],
+      "shipment_weight_kg": 9,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P06_H",
+      "part": "P06",
+      "supplier": "H",
+      "price": 2631.2,
+      "quality": 88,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 5.85
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 3.15
+        }
+      ],
+      "shipment_weight_kg": 9,
+      "route": "H",
+      "recycled_share": 0.35,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
       "id": "P07_A",
       "part": "P07",
       "supplier": "A",
@@ -925,6 +1796,121 @@
       "shipment_weight_kg": 3,
       "route": "C",
       "recycled_share": 0.65,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P07_D",
+      "part": "P07",
+      "supplier": "D",
+      "price": 683.4,
+      "quality": 83,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 2.4
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 0.6
+        }
+      ],
+      "shipment_weight_kg": 3,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P07_E",
+      "part": "P07",
+      "supplier": "E",
+      "price": 693.6,
+      "quality": 91,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 1.5
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 1.5
+        }
+      ],
+      "shipment_weight_kg": 3,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P07_F",
+      "part": "P07",
+      "supplier": "F",
+      "price": 684.76,
+      "quality": 90,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 2.25
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 0.75
+        }
+      ],
+      "shipment_weight_kg": 3,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P07_G",
+      "part": "P07",
+      "supplier": "G",
+      "price": 704.48,
+      "quality": 86,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 0.6
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 2.4
+        }
+      ],
+      "shipment_weight_kg": 3,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P07_H",
+      "part": "P07",
+      "supplier": "H",
+      "price": 688.16,
+      "quality": 88,
+      "moq": 320,
+      "capacity": 3000,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 1.95
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 1.05
+        }
+      ],
+      "shipment_weight_kg": 3,
+      "route": "H",
+      "recycled_share": 0.35,
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
@@ -1021,6 +2007,161 @@
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
+      "id": "P08_D",
+      "part": "P08",
+      "supplier": "D",
+      "price": 2713.5,
+      "quality": 83,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "cu_v",
+          "mass_kg": 4.8
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 1.2
+        },
+        {
+          "factor": "pp_v",
+          "mass_kg": 1.6
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 0.4
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P08_E",
+      "part": "P08",
+      "supplier": "E",
+      "price": 2754.0,
+      "quality": 91,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "cu_v",
+          "mass_kg": 3.0
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 3.0
+        },
+        {
+          "factor": "pp_v",
+          "mass_kg": 1.0
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 1.0
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P08_F",
+      "part": "P08",
+      "supplier": "F",
+      "price": 2718.9,
+      "quality": 90,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "cu_v",
+          "mass_kg": 4.5
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 1.5
+        },
+        {
+          "factor": "pp_v",
+          "mass_kg": 1.5
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 0.5
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P08_G",
+      "part": "P08",
+      "supplier": "G",
+      "price": 2797.2,
+      "quality": 86,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "cu_v",
+          "mass_kg": 1.2
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 4.8
+        },
+        {
+          "factor": "pp_v",
+          "mass_kg": 0.4
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 1.6
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P08_H",
+      "part": "P08",
+      "supplier": "H",
+      "price": 2732.4,
+      "quality": 88,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "cu_v",
+          "mass_kg": 3.9
+        },
+        {
+          "factor": "cu_r",
+          "mass_kg": 2.1
+        },
+        {
+          "factor": "pp_v",
+          "mass_kg": 1.3
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 0.7
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "H",
+      "recycled_share": 0.35,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
       "id": "P09_A",
       "part": "P09",
       "supplier": "A",
@@ -1114,6 +2255,161 @@
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
+      "id": "P09_D",
+      "part": "P09",
+      "supplier": "D",
+      "price": 422.1,
+      "quality": 83,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 1.2
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 0.3
+        },
+        {
+          "factor": "al_v",
+          "mass_kg": 0.24
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.06
+        }
+      ],
+      "shipment_weight_kg": 1.8,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P09_E",
+      "part": "P09",
+      "supplier": "E",
+      "price": 428.4,
+      "quality": 91,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 0.75
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 0.75
+        },
+        {
+          "factor": "al_v",
+          "mass_kg": 0.15
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.15
+        }
+      ],
+      "shipment_weight_kg": 1.8,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P09_F",
+      "part": "P09",
+      "supplier": "F",
+      "price": 422.94,
+      "quality": 90,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 1.125
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 0.375
+        },
+        {
+          "factor": "al_v",
+          "mass_kg": 0.225
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.075
+        }
+      ],
+      "shipment_weight_kg": 1.8,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P09_G",
+      "part": "P09",
+      "supplier": "G",
+      "price": 435.12,
+      "quality": 86,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 0.3
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 1.2
+        },
+        {
+          "factor": "al_v",
+          "mass_kg": 0.06
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.24
+        }
+      ],
+      "shipment_weight_kg": 1.8,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P09_H",
+      "part": "P09",
+      "supplier": "H",
+      "price": 425.04,
+      "quality": 88,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 0.975
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 0.525
+        },
+        {
+          "factor": "al_v",
+          "mass_kg": 0.195
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.105
+        }
+      ],
+      "shipment_weight_kg": 1.8,
+      "route": "H",
+      "recycled_share": 0.35,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
       "id": "P10_A",
       "part": "P10",
       "supplier": "A",
@@ -1180,6 +2476,121 @@
       "shipment_weight_kg": 0.6,
       "route": "C",
       "recycled_share": 0.65,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P10_D",
+      "part": "P10",
+      "supplier": "D",
+      "price": 452.25,
+      "quality": 83,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.48
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.12
+        }
+      ],
+      "shipment_weight_kg": 0.6,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P10_E",
+      "part": "P10",
+      "supplier": "E",
+      "price": 459.0,
+      "quality": 91,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.3
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.3
+        }
+      ],
+      "shipment_weight_kg": 0.6,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P10_F",
+      "part": "P10",
+      "supplier": "F",
+      "price": 453.15,
+      "quality": 90,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.45
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.15
+        }
+      ],
+      "shipment_weight_kg": 0.6,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P10_G",
+      "part": "P10",
+      "supplier": "G",
+      "price": 466.2,
+      "quality": 86,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.12
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.48
+        }
+      ],
+      "shipment_weight_kg": 0.6,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P10_H",
+      "part": "P10",
+      "supplier": "H",
+      "price": 455.4,
+      "quality": 88,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.39
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.21
+        }
+      ],
+      "shipment_weight_kg": 0.6,
+      "route": "H",
+      "recycled_share": 0.35,
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
@@ -1252,6 +2663,121 @@
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
+      "id": "P11_D",
+      "part": "P11",
+      "supplier": "D",
+      "price": 1306.5,
+      "quality": 83,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 6.4
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 1.6
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P11_E",
+      "part": "P11",
+      "supplier": "E",
+      "price": 1326.0,
+      "quality": 91,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 4.0
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 4.0
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P11_F",
+      "part": "P11",
+      "supplier": "F",
+      "price": 1309.1,
+      "quality": 90,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 6.0
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 2.0
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P11_G",
+      "part": "P11",
+      "supplier": "G",
+      "price": 1346.8,
+      "quality": 86,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 1.6
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 6.4
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P11_H",
+      "part": "P11",
+      "supplier": "H",
+      "price": 1315.6,
+      "quality": 88,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 5.2
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 2.8
+        }
+      ],
+      "shipment_weight_kg": 8,
+      "route": "H",
+      "recycled_share": 0.35,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
       "id": "P12_A",
       "part": "P12",
       "supplier": "A",
@@ -1318,6 +2844,121 @@
       "shipment_weight_kg": 4,
       "route": "C",
       "recycled_share": 0.65,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P12_D",
+      "part": "P12",
+      "supplier": "D",
+      "price": 854.25,
+      "quality": 83,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 3.2
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 0.8
+        }
+      ],
+      "shipment_weight_kg": 4,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P12_E",
+      "part": "P12",
+      "supplier": "E",
+      "price": 867.0,
+      "quality": 91,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 2.0
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 2.0
+        }
+      ],
+      "shipment_weight_kg": 4,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P12_F",
+      "part": "P12",
+      "supplier": "F",
+      "price": 855.95,
+      "quality": 90,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 3.0
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 1.0
+        }
+      ],
+      "shipment_weight_kg": 4,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P12_G",
+      "part": "P12",
+      "supplier": "G",
+      "price": 880.6,
+      "quality": 86,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 0.8
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 3.2
+        }
+      ],
+      "shipment_weight_kg": 4,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P12_H",
+      "part": "P12",
+      "supplier": "H",
+      "price": 860.2,
+      "quality": 88,
+      "moq": 160,
+      "capacity": 1500,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 2.6
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 1.4
+        }
+      ],
+      "shipment_weight_kg": 4,
+      "route": "H",
+      "recycled_share": 0.35,
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
@@ -1390,6 +3031,121 @@
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
+      "id": "P13_D",
+      "part": "P13",
+      "supplier": "D",
+      "price": 1206.0,
+      "quality": 83,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 4.0
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 1.0
+        }
+      ],
+      "shipment_weight_kg": 5,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P13_E",
+      "part": "P13",
+      "supplier": "E",
+      "price": 1224.0,
+      "quality": 91,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 2.5
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 2.5
+        }
+      ],
+      "shipment_weight_kg": 5,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P13_F",
+      "part": "P13",
+      "supplier": "F",
+      "price": 1208.4,
+      "quality": 90,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 3.75
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 1.25
+        }
+      ],
+      "shipment_weight_kg": 5,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P13_G",
+      "part": "P13",
+      "supplier": "G",
+      "price": 1243.2,
+      "quality": 86,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 1.0
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 4.0
+        }
+      ],
+      "shipment_weight_kg": 5,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "P13_H",
+      "part": "P13",
+      "supplier": "H",
+      "price": 1214.4,
+      "quality": 88,
+      "moq": 80,
+      "capacity": 750,
+      "bom": [
+        {
+          "factor": "pp_v",
+          "mass_kg": 3.25
+        },
+        {
+          "factor": "pp_r",
+          "mass_kg": 1.75
+        }
+      ],
+      "shipment_weight_kg": 5,
+      "route": "H",
+      "recycled_share": 0.35,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
       "id": "R01_A",
       "part": "R01",
       "supplier": "A",
@@ -1456,6 +3212,121 @@
       "shipment_weight_kg": 1,
       "route": "C",
       "recycled_share": 0.65,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R01_D",
+      "part": "R01",
+      "supplier": "D",
+      "price": 39.19,
+      "quality": 83,
+      "moq": 800,
+      "capacity": 7500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 0.8
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 0.2
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R01_E",
+      "part": "R01",
+      "supplier": "E",
+      "price": 39.78,
+      "quality": 91,
+      "moq": 800,
+      "capacity": 7500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 0.5
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 0.5
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R01_F",
+      "part": "R01",
+      "supplier": "F",
+      "price": 39.27,
+      "quality": 90,
+      "moq": 800,
+      "capacity": 7500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 0.75
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 0.25
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R01_G",
+      "part": "R01",
+      "supplier": "G",
+      "price": 40.4,
+      "quality": 86,
+      "moq": 800,
+      "capacity": 7500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 0.2
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 0.8
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R01_H",
+      "part": "R01",
+      "supplier": "H",
+      "price": 39.47,
+      "quality": 88,
+      "moq": 800,
+      "capacity": 7500,
+      "bom": [
+        {
+          "factor": "steel_v",
+          "mass_kg": 0.65
+        },
+        {
+          "factor": "steel_r",
+          "mass_kg": 0.35
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "H",
+      "recycled_share": 0.35,
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     },
     {
@@ -1526,6 +3397,121 @@
       "route": "C",
       "recycled_share": 0.65,
       "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R02_D",
+      "part": "R02",
+      "supplier": "D",
+      "price": 85.42,
+      "quality": 83,
+      "moq": 640,
+      "capacity": 6000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.8
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.2
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "D",
+      "recycled_share": 0.2,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R02_E",
+      "part": "R02",
+      "supplier": "E",
+      "price": 86.7,
+      "quality": 91,
+      "moq": 640,
+      "capacity": 6000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.5
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.5
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "E",
+      "recycled_share": 0.5,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R02_F",
+      "part": "R02",
+      "supplier": "F",
+      "price": 85.59,
+      "quality": 90,
+      "moq": 640,
+      "capacity": 6000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.75
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.25
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "F",
+      "recycled_share": 0.25,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R02_G",
+      "part": "R02",
+      "supplier": "G",
+      "price": 88.06,
+      "quality": 86,
+      "moq": 640,
+      "capacity": 6000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.2
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.8
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "G",
+      "recycled_share": 0.8,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
+    },
+    {
+      "id": "R02_H",
+      "part": "R02",
+      "supplier": "H",
+      "price": 86.02,
+      "quality": 88,
+      "moq": 640,
+      "capacity": 6000,
+      "bom": [
+        {
+          "factor": "al_v",
+          "mass_kg": 0.65
+        },
+        {
+          "factor": "al_r",
+          "mass_kg": 0.35
+        }
+      ],
+      "shipment_weight_kg": 1,
+      "route": "H",
+      "recycled_share": 0.35,
+      "provenance": "單價、MOQ、產能、材料比例、地點與距離均為模擬；係數為公開代理"
     }
   ],
   "config": {
@@ -1533,7 +3519,7 @@
     "local_min": 0.4,
     "max_suppliers": 3,
     "min_quality": 80,
-    "default_cp": 2100,
+    "default_cp": 1900,
     "scope": "parts"
   }
 }

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>延伸展區｜低碳採購試算：從算對到選對</title>
-<meta name="description" content="把 ISO 14083 運輸鏈算法放進採購決策：13 種汽車零件、3 家模擬供應商，拉動內部碳價，看最佳化模型怎麼重新分配訂單，以及排放與成本各變多少。">
+<meta name="description" content="把 ISO 14083 運輸鏈算法放進採購決策：13 種汽車零件、8 家模擬供應商，拉動內部碳價，看最佳化模型怎麼重新分配訂單，以及排放與成本各變多少。">
 <link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
 <link rel="stylesheet" href="./assets/styles.css?v=20261206b">
-<link rel="stylesheet" href="./assets/decision.css?v=20261206b">
+<link rel="stylesheet" href="./assets/decision.css?v=20261206d">
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
 try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
 </head>
@@ -48,7 +48,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
       <h1 id="dcTitle">運輸鏈算出來了，<br>下一步：這批零件該跟誰買？</h1>
       <p class="lede">
         前面的展區教你把一批貨的運輸鏈拆成 TCE、一段一段算排放。這一頁把同一套算法放進<strong>採購</strong>：
-        13 種汽車零件、3 家候選供應商，每家的材料不同、運輸路線也不同。
+        13 種汽車零件、8 家候選供應商（4 家台灣在地、4 家海運進口），每家的再生料比例不同、運輸路線也不同。
         你來決定「每噸碳算多少錢」（模擬的內部碳價，不是環境部碳費），最佳化模型會在價格、品質、在地比例與供應限制之下，重新分配訂單。
       </p>
 
@@ -60,7 +60,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 
       <div class="dc-warn">
         <p><strong>這是模擬案例，不是任何公司的真實資料。</strong>
-        供應商為匿名的 A／B／C，需求、價格、材料清單（BOM）與路線距離都是模擬值；排放係數為 IPCC AR6 GWP100 的公開代理值（國際 EPD、產業平均與 GLEC 運輸預設值），
+        供應商是匿名的 A～H，依一套先定好的規則產生；需求、價格、材料清單（BOM）與路線距離都是模擬值；排放係數為 IPCC AR6 GWP100 的公開代理值（國際 EPD、產業平均與 GLEC 運輸預設值），
         不是供應商的產品碳足跡，也未經第三方查證。用來理解「碳價怎麼改變採購」，不能拿來做正式盤查或比較聲明。</p>
       </div>
     </section>
@@ -79,13 +79,13 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <div class="sb-ctrl">
             <div class="dc-cp">
               <div class="slider">
-                <label for="cp">模擬內部碳價：<output id="cpOut">2,100</output> 元／t CO₂e（非環境部碳費）</label>
-                <input id="cp" type="range" min="0" max="4000" step="100" value="2100">
+                <label for="cp">模擬內部碳價：<output id="cpOut">1,900</output> 元／t CO₂e（非環境部碳費）</label>
+                <input id="cp" type="range" min="0" max="4000" step="100" value="1900">
               </div>
               <div class="dc-presets" role="group" aria-label="常用碳價">
                 <button type="button" class="btn ghost" data-cp="0">0（只看價格）</button>
                 <button type="button" class="btn ghost" data-cp="1500">1,500</button>
-                <button type="button" class="btn ghost" data-cp="2100" id="cpDefaultBtn">2,100（預設）</button>
+                <button type="button" class="btn ghost" data-cp="1900" id="cpDefaultBtn">1,900（預設）</button>
                 <button type="button" class="btn ghost" data-cp="4000">4,000</button>
               </div>
             </div>
@@ -168,7 +168,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         </div>
 
         <h3 class="sub">逐項看：哪些零件換了供應商？</h3>
-        <p>點任一列，下方會列出三家的單價、材料排放、運輸排放，以及加上碳價之後的「含碳單價」。模型比的就是含碳單價，再加上各種限制。</p>
+        <p>點任一列，下方會列出 8 家的單價、再生料比例、材料排放、運輸排放，以及加上碳價之後的「含碳單價」。模型比的就是含碳單價，再加上各種限制。</p>
         <div class="dc-table-wrap">
           <table class="dc-table" id="dcTable">
             <thead>
@@ -265,21 +265,21 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
               <tr><th scope="row">單一來源</th><td>向同一家買同一品項，不超過需求的一定比例（60%），也不超過該家產能。</td></tr>
               <tr><th scope="row">最小訂購量</th><td>要嘛不買，要嘛至少買到 MOQ。</td></tr>
               <tr><th scope="row">固定合作費</th><td>只要向某家買任何東西，就付一次該家的固定費。</td></tr>
-              <tr><th scope="row">合作家數</th><td>啟用的供應商不超過上限（3 家）。</td></tr>
-              <tr><th scope="row">在地比例</th><td>每個品項向台灣供應商（B、C）買的量，至少占需求的一定比例（40%）。</td></tr>
+              <tr><th scope="row">合作家數</th><td>8 家候選裡，同時啟用的供應商不超過上限（3 家）。</td></tr>
+              <tr><th scope="row">在地比例</th><td>每個品項向台灣在地供應商（B、C、F、G）買的量，至少占需求的一定比例（40%）。</td></tr>
               <tr><th scope="row">品質門檻</th><td>品質分數低於門檻（80）的報價，直接不進模型。</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="caption">「減碳至少 10%、成本增幅不超過 3%」是計算組挑選預設碳價（目前 <span id="cpDefaultTxt">2,100</span> 元）的判斷標準，<strong>不是</strong>模型的限制式；換一組限制或資料，不保證達標。</p>
+        <p class="caption">「減碳至少 10%、成本增幅不超過 3%」是計算組挑選預設碳價（目前 <span id="cpDefaultTxt">1,900</span> 元）的判斷標準，<strong>不是</strong>模型的限制式；換一組限制或資料，不保證達標。</p>
 
         <h3 class="sub">資料與求解器</h3>
         <ul class="dc-list">
-          <li><strong>資料版本：</strong><span id="metaVer">碳路領航計算組 v4.0（AR6 GWP100）</span>；15 個品項（13 種零件＋2 種原物料）、45 組候選報價、3 家匿名供應商。</li>
+          <li><strong>資料版本：</strong><span id="metaVer">碳路領航計算組 v4.1（AR6 GWP100）</span>；15 個品項（13 種零件＋2 種原物料）、120 組候選報價、8 家匿名供應商（A～H，台灣在地與海運進口各 4 家）。供應商是依一套先定好的規則產生的模擬廠商：加價依再生料比例內插，固定費每家 48,000 元、進口另加 5,000 元、再生料 65% 以上另加 24,000 元。</li>
           <li><strong>計算邊界：</strong><span id="metaBoundary">只算所列材料代理與上游物流，不含完整零件製程、損耗與未列材料；原物料與零件分開求解。</span></li>
-          <li><strong>材料係數：</strong>國際 EPD 與產業平均資料（EN 15804+A2／EF 3.1，IPCC AR6 GWP100）；鋼、鋁、銅、PP 各有原生與再生兩個值，鑄鐵三家共用同一個代理值；其中銅（全球銅陰極平均，含初級與次級銅）與原生 PP 是用各氣體分項重算成 AR6。都是代理值，不是台灣供應商的產品碳足跡。</li>
-          <li><strong>運輸係數：</strong>GLEC Framework v3.1（2025 年 2 月修訂版）預設值，WTW（含燃料上游），以 AR6 換算、對齊 ISO 14083；公路為歐洲 34–40 t 聯結車值依 GLEC 規則對亞洲加 22%，海運為東北亞區內貨櫃航線（每 TEU 依 GLEC 標準以 10 t 換算成 tkm），轉運站為一般常溫轉運站的預設值。都是產業平均，不是實際承運商或港口資料。
-            加 22% 的規則在 GLEC 裡適用「中國以外的亞洲」；供應商 A 在中國境內那 80 km，GLEC v3.1 另有中國專用表，這裡為了簡化沿用同一個值。改用中國表（35–40 t 聯結車）重算，碳價 2,100 元時減碳率一樣是 19.58%。
+          <li><strong>材料係數：</strong>國際 EPD 與產業平均資料（EN 15804+A2／EF 3.1，IPCC AR6 GWP100）；鋼、鋁、銅、PP 各有原生與再生兩個值，鑄鐵各家共用同一個代理值；其中銅（全球銅陰極平均，含初級與次級銅）與原生 PP 是用各氣體分項重算成 AR6。都是代理值，不是台灣供應商的產品碳足跡。</li>
+          <li><strong>運輸係數：</strong>GLEC Framework v3.1（2025 年 2 月修訂版）預設值，WTW（含燃料上游），以 AR6 換算、對齊 ISO 14083；公路為歐洲 34–40 t 聯結車值依 GLEC 規則對亞洲加 22%，海運依航線取值：中國、日本、韓國進口用東北亞區內貨櫃航線，越南進口用東南亞—東北亞航線（每 TEU 依 GLEC 標準以 10 t 換算成 tkm；港到港距離取自 Fluent Cargo），轉運站為一般常溫轉運站的預設值。都是產業平均，不是實際承運商或港口資料。
+            加 22% 的規則在 GLEC 裡適用「中國以外的亞洲」；供應商 A 在中國境內那 80 km，GLEC v3.1 另有中國專用表，這裡為了簡化沿用同一個值。改用中國表（35–40 t 聯結車）重算，碳價 1,900 元時減碳率一樣是 24.03%。
             鐵路係數（歐盟柴油平均）目前沒有路線用到，只是列出來。</li>
           <li><strong>GWP 版本：</strong>依專案要求採 IPCC AR6。台灣環境部目前公告的盤查係數仍採 AR5，正式申報時要依主管機關規定。</li>
           <li><strong>求解器：</strong>在你的瀏覽器裡用 glpk.js（GLPK）即時求解，不連任何伺服器。計算組用 Python（SciPy／HiGHS）求出的碳價 0 與預設碳價兩組結果，和這裡的 GLPK 在同一份資料上比對，訂單分配、成本與排放完全一致；0–4,000 元共 41 個碳價點也逐點一致。</li>
@@ -295,12 +295,12 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <p class="foot-team-name">臺中科大 AIBILA Lab.</p>
         </div>
       </div>
-      <p>計算模型與資料：碳路領航計算組 v4.0（AR6）｜求解器：<a href="https://github.com/jvail/glpk.js">glpk.js</a> 4.0.2（GPL-3.0，原檔未修改）<br>純靜態網頁・試算在瀏覽器內完成・無追蹤、無登入、無資料庫</p>
+      <p>計算模型與資料：碳路領航計算組 v4.1（AR6，8 家供應商）｜求解器：<a href="https://github.com/jvail/glpk.js">glpk.js</a> 4.0.2（GPL-3.0，原檔未修改）<br>純靜態網頁・試算在瀏覽器內完成・無追蹤、無登入、無資料庫</p>
     </footer>
   </main>
 </div>
 
-<script type="module" src="./assets/decision.js?v=20261206e"></script>
+<script type="module" src="./assets/decision.js?v=20261206g"></script>
 <script>
 /* 直接點開本機檔案（file://）時，瀏覽器不會執行模組，試算台就不會啟動；給一句看得懂的提示 */
 setTimeout(function () {

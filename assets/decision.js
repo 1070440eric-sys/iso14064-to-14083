@@ -12,13 +12,19 @@ var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
 var DEF = { gamma: 60, local_min: 40, max_suppliers: 3, min_quality: 80 };
-var state = { cp: 2100, scope: "parts", gamma: 60, local_min: 40, max_suppliers: 3, min_quality: 80, part: { parts: "P06", raw: "R02" } };
+var state = { cp: 1900, scope: "parts", gamma: 60, local_min: 40, max_suppliers: 3, min_quality: 80, part: { parts: "P06", raw: "R02" } };
 var data = null, glpk = null;
 var last = null; // 最近一次成功的試算結果
 var ai = { update: function () {} };
 
-var SUP_NOTE = { A: "海運進口", B: "在地", C: "在地" };
-var MODE = { road: "公路", rail: "鐵路", sea: "海運", hub: "轉運" };
+/* 供應商的在地／進口、再生料比例都從資料讀，家數改了不用改程式 */
+function supNote(s) { return s.local ? "台灣在地" : "海運進口"; }
+function supShare(id) {
+  var o = data.offers.find(function (x) { return x.supplier === id; });
+  return o && typeof o.recycled_share === "number" ? o.recycled_share : null;
+}
+function localIds() { return data.suppliers.filter(function (s) { return s.local; }).map(function (s) { return s.id; }).join("、"); }
+var MODE = { road: "公路", rail: "鐵路", sea: "海運", sea_se_ne: "海運", hub: "轉運" };
 
 function nf(n, d) { d = d || 0; return Number(n).toLocaleString("zh-TW", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function signed(x, d) { var s = x > 0 ? "+" : x < 0 ? "−" : "±"; return s + nf(Math.abs(x), d); }
@@ -277,7 +283,9 @@ function renderSplit() {
     '<div class="dc-split-row"><span>碳價 0</span>' + barHTML(bb, tot) + "</div>" +
     '<div class="dc-split-row"><span>碳價 ' + nf(last.cp) + "</span>" + barHTML(oo, tot) + "</div>";
   $("#dcLegend").innerHTML = data.suppliers.map(function (s) {
-    return '<span><i style="background:var(--sup' + s.id + ')"></i>' + esc(s.id) + "｜" + esc(s.region) + "（" + SUP_NOTE[s.id] + "）・固定費 " + nf(s.fixed) + " 元</span>";
+    var sh = supShare(s.id);
+    return '<span><i style="background:var(--sup' + s.id + ')"></i>' + esc(s.id) + "｜" + esc(s.region) + "・" + supNote(s) +
+      (sh === null ? "" : "・再生料 " + Math.round(sh * 100) + "%") + "・固定費 " + nf(s.fixed) + " 元</span>";
   }).join("") + "<span>單位：" + u + "</span>";
   $("#dcSplit").hidden = false;
 }
@@ -354,11 +362,12 @@ function renderDetail() {
     }
     return '<div class="dc-offer' + (best && L.id === best.id && cp > 0 ? " is-best" : "") + '">' + head + "<dl>" +
       "<dt>單價</dt><dd>" + nf(L.price, 1) + " 元</dd>" +
+      (typeof o.recycled_share === "number" ? "<dt>再生料</dt><dd>" + Math.round(o.recycled_share * 100) + "%</dd>" : "") +
       "<dt>材料排放</dt><dd>" + nf(L.e, 3) + " kg</dd>" +
       "<dt>運輸排放</dt><dd>" + nf(L.t, 4) + " kg</dd>" +
       "<dt>碳成本</dt><dd>" + nf(cp * (L.e + L.t) / 1000, 2) + " 元</dd>" +
       '<dt>含碳單價</dt><dd class="em">' + nf(L.cpp, 2) + " 元</dd>" +
-      "<dt>MOQ／可買上限</dt><dd>" + nf(L.moq) + "／" + nf(L.ub) + "</dd></dl>" +
+      "<dt>MOQ／上限</dt><dd>" + nf(L.moq) + "／" + nf(L.ub) + "</dd></dl>" +
       '<p class="dc-qty"><span>碳價 0：<b>' + nf(L.b) + "</b></span><span>現在：<b>" + nf(L.x) + "</b> " + u + "</span></p></div>";
   }).join("");
 
@@ -411,13 +420,13 @@ function renderLegs() {
       "</b> kg</span><span>運輸占這件的 <b>" + nf(t / (t + e) * 100, 2) + "%</b></span></p></div>";
   }).join("");
   $("#dcRoutes").innerHTML = html +
-    '<p class="caption">這個案例裡運輸只占總排放的一小部分，排放差異主要來自材料（原生或再生）。但跨海進口那條鏈有兩次轉運，即使距離不計，轉運站仍有排放，這點和展區 04 一樣。</p>';
+    '<p class="caption">這個案例裡運輸只占總排放的一小部分，排放差異主要來自材料（原生或再生）。但跨海進口的路線都有兩次轉運，即使距離不計，轉運站仍有排放，這點和展區 04 一樣。</p>';
 }
 
 /* ---------- 係數與資料說明 ---------- */
 function renderFactors() {
   var f = data.factors;
-  $("#dcFactors").innerHTML = ["road", "rail", "sea", "hub"].map(function (k) {
+  $("#dcFactors").innerHTML = ["road", "rail", "sea", "sea_se_ne", "hub"].filter(function (k) { return f[k]; }).map(function (k) {
     return '<div class="dc-factor ' + k + '"><b>' + f[k].value + "</b><span>" + esc(f[k].unit) + "・" + esc(f[k].name) + "</span></div>";
   }).join("");
   if (data.meta) {
@@ -445,10 +454,12 @@ function aiContext() {
   if (dch.length) {
     L.push("採購需求已由使用者自訂：" + dch.map(function (p) { return p.name + " " + (p.demand ? nf(p.demand) + " " + u : "不買") + "（預設 " + nf(DEM0[p.id]) + "）"; }).join("；") + "。");
   }
-  L.push("限制：同一品項向同一家最多買該品項需求量的 " + Math.round(cfg.gamma * 100) + "%，也不能超過那家的產能；每個品項向台灣在地供應商（B、C）至少 " + Math.round(cfg.local_min * 100) +
+  L.push("限制：同一品項向同一家最多買該品項需求量的 " + Math.round(cfg.gamma * 100) + "%，也不能超過那家的產能；每個品項向台灣在地供應商（" + localIds() + "）至少 " + Math.round(cfg.local_min * 100) +
     "%；合作家數最多 " + cfg.max_suppliers + " 家；品質低於 " + cfg.min_quality + " 分的報價不進模型；要嘛不買、要嘛至少買到 MOQ；啟用一家供應商要付一次固定合作費。");
   L.push("供應商：" + data.suppliers.map(function (s) {
-    return s.id + "＝" + s.region + "（" + (s.local ? "台灣在地" : "非在地，海運進口，運輸鏈有兩次轉運") + "，固定合作費 " + nf(s.fixed) + " 元，品質 " + s.quality + " 分）";
+    var sh = supShare(s.id);
+    return s.id + "＝" + s.region + "（" + (s.local ? "台灣在地" : "非在地，海運進口，運輸鏈有兩次轉運") + (sh === null ? "" : "，再生料 " + Math.round(sh * 100) + "%") +
+      "，固定合作費 " + nf(s.fixed) + " 元，品質 " + s.quality + " 分）";
   }).join("；"));
   L.push("整體結果（基準 → 目前）：");
   L.push("- 材料＋運輸排放：" + nf(b.carbon_kg / 1000, 2) + " t → " + nf(o.carbon_kg / 1000, 2) + " t，減少 " + nf(red * 100, 2) + "%（" + nf((b.carbon_kg - o.carbon_kg) / 1000, 2) + " t）");
