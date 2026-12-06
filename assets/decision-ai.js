@@ -76,7 +76,7 @@ export function initAI(getContext) {
     if (res && (res.status === 401 || res.status === 403)) { return "模型伺服器拒絕存取（HTTP " + res.status + "）：請在「連線設定」填入 API key。"; }
     if (res) { return "模型伺服器回應錯誤（HTTP " + res.status + "）。端點通常要以 /v1 結尾。"; }
     if (e && e.name === "AbortError") { return "已停止。"; }
-    return "連不到 " + base() + "。請確認：① 模型伺服器正在執行（用 Tailscale 網址時，這台裝置也要登入同一個 tailnet）；② 伺服器設定的 cors_origins 有加入 " + location.origin + "；③ 瀏覽器詢問是否允許存取本機或私人網路時按允許。";
+    return "連不到 " + base() + "。請確認：① 服務正在執行，網址正確（本機以外要用 https；用 Tailscale 網址時，這台裝置也要登入同一個 tailnet）；② 直接連 Strata 時，它的 cors_origins 要加入 " + location.origin + "（經 New API 則不用）；③ 瀏覽器詢問是否允許存取本機或私人網路時按允許。";
   }
 
   async function connect() {
