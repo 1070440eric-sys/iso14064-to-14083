@@ -4,7 +4,7 @@
    - 求解：assets/vendor/glpk/glpk.js（glpk.js 4.0.2，GPL-3.0，原檔未改），在瀏覽器內執行
    這支檔案只負責介面：讀資料、呼叫求解、把結果畫出來。 */
 import { buildModel, solveWithGLPK, transport } from "./calc/calculation.mjs";
-import { initAI } from "./decision-ai.js?v=20261206a";
+import { initAI } from "./decision-ai.js?v=20261206b";
 
 window.__dcBoot = true;
 

@@ -1,8 +1,12 @@
 /* 延伸展區：AI 白話解說（選用）
    - 連的是使用者自己設定的模型伺服器（OpenAI 相容 API）：本機（例如 Strata 預設 http://127.0.0.1:8080/v1），
-     或另一台電腦用 Tailscale 分享的 https 網址。只填主機時自動補上 /v1。
+     或另一台電腦用 Tailscale 分享的 https 網址。只填主機時自動補上 /v1；
+     貼成完整的 …/v1/chat/completions、多打了斜線，也會自動整理成 …/v1。
    - 只有使用者按下「連線」才會碰本機位址；一般訪客打開網頁不會自動連線。
    - 數字全部由最佳化模型算出，AI 只解釋；系統提示要求它只能引用試算結果裡的數字。
+   - 解釋不需要模型先「思考」，請求預設帶 chat_template_kwargs.enable_thinking=false（llama.cpp、vLLM、Strata
+     都認得，New API 會照轉）；伺服器回 400/422 就改回不帶。思考內容不論放在 reasoning_content / reasoning 欄位，
+     或夾在回覆裡（<think>…</think>、Gemma 4 的 <|channel>thought…<channel|>），都不當成答案顯示。
    - 設定（端點、模型、API key）只存在這個瀏覽器的 localStorage，不會送到任何其他地方。 */
 
 var KEY = { ep: "dcAi.endpoint", model: "dcAi.model", key: "dcAi.key", on: "dcAi.enabled" };
@@ -36,11 +40,34 @@ function md(s) {
   if (list) { out.push("</ul>"); }
   return out.join("");
 }
-/* 推理型模型可能把思考過程包在 <think>…</think> 裡，畫面上不顯示 */
-function stripThink(s) {
-  s = s.replace(/<think>[\s\S]*?<\/think>/g, "");
-  var i = s.indexOf("<think>");
-  return i >= 0 ? s.slice(0, i) : s;
+/* 推理型模型可能把思考過程夾在回覆裡：<think>…</think>，或 Gemma 4 的 <|channel>thought…<channel|>。
+   回傳 [答案, 思考]；還沒收尾的思考也算思考 */
+function splitThink(s) {
+  var th = [];
+  s = s.replace(/<think>([\s\S]*?)<\/think>/g, function (_, t) { th.push(t); return ""; })
+       .replace(/<\|channel>(?:thought)?([\s\S]*?)<channel\|>/g, function (_, t) { th.push(t); return ""; });
+  ["<think>", "<|channel>"].forEach(function (tag) {
+    var i = s.indexOf(tag);
+    if (i >= 0) { th.push(s.slice(i + tag.length)); s = s.slice(0, i); }
+  });
+  return [s, th.join("\n").trim()];
+}
+/* content 可能是字串，也可能是 [{type:"text", text:"…"}] */
+function txt(v) {
+  if (typeof v === "string") { return v; }
+  if (Array.isArray(v)) { return v.map(function (p) { return typeof p === "string" ? p : (p && typeof p.text === "string" ? p.text : ""); }).join(""); }
+  return "";
+}
+/* 端點整理：補 http(s)://、合併重複斜線、去掉貼進來的 /chat/completions 或 /models、只有主機時補 /v1 */
+function norm(raw) {
+  var u = String(raw || "").trim();
+  if (!u) { return DEFAULT_EP; }
+  if (!/^https?:\/\//i.test(u)) { u = (/^(localhost|127\.|\[::1\])/i.test(u) ? "http://" : "https://") + u; }
+  var m = u.match(/^(https?:\/\/[^\/?#]+)([^?#]*)/i);
+  if (!m) { return u; }
+  var path = m[2].replace(/\/{2,}/g, "/").replace(/\/+$/, "")
+    .replace(/\/(chat\/completions|completions|models)$/i, "").replace(/\/+$/, "");
+  return m[1] + (path || "/v1");
 }
 
 export function initAI(getContext) {
@@ -50,16 +77,14 @@ export function initAI(getContext) {
   var state = $("#aiState"), log = $("#aiLog"), btnExplain = $("#aiExplain"), btnStop = $("#aiStop");
   var form = $("#aiAskForm"), ask = $("#aiAsk"), btnConnect = $("#aiConnect"), corsHint = $("#aiCors");
   var connected = false, ctrl = null, history = [], ctxVersion = 0, histVersion = -1;
+  var thinkOff = true;   // 請伺服器關掉思考；伺服器不接受這個參數就改成 false
 
-  ep.value = load(KEY.ep, DEFAULT_EP);
+  ep.value = norm(load(KEY.ep, DEFAULT_EP));
   var savedKey = load(KEY.key, "");
   if (savedKey) { keyIn.value = savedKey; remember.checked = true; }
   if (corsHint) { corsHint.textContent = '"cors_origins": ["' + location.origin + '"]'; }
 
-  function base() {
-    var u = ep.value.trim().replace(/\/+$/, "");
-    return /^https?:\/\/[^\/]+$/i.test(u) ? u + "/v1" : u;
-  }
+  function base() { return norm(ep.value); }
   function headers() {
     var h = { "Content-Type": "application/json" };
     if (keyIn.value.trim()) { h.Authorization = "Bearer " + keyIn.value.trim(); }
@@ -73,20 +98,39 @@ export function initAI(getContext) {
     btnStop.hidden = !b;
   }
   function explainError(e, res) {
-    if (res && (res.status === 401 || res.status === 403)) { return "模型伺服器拒絕存取（HTTP " + res.status + "）：請在「連線設定」填入 API key。"; }
-    if (res) { return "模型伺服器回應錯誤（HTTP " + res.status + "）。端點通常要以 /v1 結尾。"; }
+    var said = e && e.detail ? "伺服器說：" + String(e.detail).slice(0, 200) : "";
+    if (res && (res.status === 401 || res.status === 403)) { return "模型伺服器拒絕存取（HTTP " + res.status + "）：請確認「連線設定」的 API key。" + said; }
+    if (res && res.status === 404) { return "模型伺服器回應錯誤（HTTP 404）：端點通常是 …/v1，目前是 " + base() + "。" + said; }
+    if (res) { return "模型伺服器回應錯誤（HTTP " + res.status + "）。" + said; }
     if (e && e.name === "AbortError") { return "已停止。"; }
     return "連不到 " + base() + "。請確認：① 服務正在執行，網址正確（本機以外要用 https；用 Tailscale 網址時，這台裝置也要登入同一個 tailnet）；② 直接連 Strata 時，它的 cors_origins 要加入 " + location.origin + "（經 New API 則不用）；③ 瀏覽器詢問是否允許存取本機或私人網路時按允許。";
   }
 
+  /* 錯誤訊息屬於當時的連線狀態：重新連線時先清掉，連上後就不會留著舊的錯誤 */
+  function clearErrors() {
+    Array.prototype.forEach.call(log.querySelectorAll(".dc-ai-msg.info.err"), function (n) { n.remove(); });
+    if (!log.children.length) { log.hidden = true; }
+  }
+  async function httpError(res) {
+    var e = new Error("http");
+    try {
+      var j = await res.json();
+      e.detail = (j.error && (j.error.message || (typeof j.error === "string" ? j.error : ""))) || j.message || j.detail || "";
+    } catch (_) {}
+    return e;
+  }
+
   async function connect() {
     setState("連線中…", "busy");
+    clearErrors();
+    thinkOff = true;
+    ep.value = base();
     save(KEY.ep, base());
     if (remember.checked && keyIn.value.trim()) { save(KEY.key, keyIn.value.trim()); } else { save(KEY.key, null); }
     var res;
     try {
       res = await fetch(base() + "/models", { headers: headers() });
-      if (!res.ok) { throw new Error("http"); }
+      if (!res.ok) { throw await httpError(res); }
       var j = await res.json();
       var ids = (j.data || j.models || []).map(function (m) { return m.id || m.name; }).filter(Boolean);
       var want = load(KEY.model, ids[0] || "");
@@ -116,6 +160,41 @@ export function initAI(getContext) {
   }
   function note(txt, kind) { bubble("info" + (kind ? " " + kind : ""), esc(txt)); }
 
+  async function post(msgs) {
+    function body(off) {
+      var b = { model: modelSel.value, stream: true, temperature: 0.3, max_tokens: 2048, messages: msgs };
+      if (off) { b.chat_template_kwargs = { enable_thinking: false }; }
+      return JSON.stringify(b);
+    }
+    function go(off) { return fetch(base() + "/chat/completions", { method: "POST", headers: headers(), signal: ctrl.signal, body: body(off) }); }
+    var r = await go(thinkOff);
+    if (thinkOff && (r.status === 400 || r.status === 422)) {   // 伺服器不收 chat_template_kwargs：不帶再送一次
+      var r2 = await go(false);
+      if (r2.ok) { thinkOff = false; }
+      return r2;
+    }
+    return r;
+  }
+
+  /* 收尾：有答案就顯示答案；只有思考、或什麼都沒有，就說清楚發生什麼事，思考內容收在可展開的區塊 */
+  function settle(out, text, reasoning, why, srvErr) {
+    var parts = splitThink(text), ans = parts[0].trim(), th = (reasoning + "\n" + parts[1]).trim();
+    if (ans) {
+      out.innerHTML = md(ans);
+      if (why === "length") { out.insertAdjacentHTML("beforeend", '<p class="dc-ai-cut">（到了字數上限，回覆可能沒講完）</p>'); }
+      return ans;
+    }
+    var msg;
+    if (srvErr) { msg = "模型服務回報錯誤：" + String(srvErr).slice(0, 200); }
+    else if (th) {
+      msg = "模型這次只輸出思考過程，沒有寫出答案" + (why === "length" ? "（思考就用完了字數上限）" : "") +
+        "。這個模型服務沒有照「關閉思考」的設定走；可以在模型服務端關掉這個模型的思考模式（thinking / reasoning），或換一個模型。";
+    } else { msg = "模型沒有回覆內容" + (why ? "（結束原因：" + why + "）" : "") + "。可以再試一次，或換一個模型。"; }
+    out.innerHTML = '<p class="dc-ai-cut">' + esc(msg) + "</p>" +
+      (th ? '<details class="dc-ai-think"><summary>看模型的思考過程（' + th.length + " 字）</summary><pre>" + esc(th) + "</pre></details>" : "");
+    return "";
+  }
+
   async function send(userText, display) {
     if (!connected) { return; }
     var ctx = getContext();
@@ -128,50 +207,62 @@ export function initAI(getContext) {
     var out = bubble("ai", '<p class="dc-ai-wait">思考中…</p>');
     setBusy(true);
     ctrl = new AbortController();
-    var res, text = "";
+    var res, text = "", reasoning = "", why = "", srvErr = "";
+    function eat(o) {
+      if (!o) { return; }
+      if (o.error) { srvErr = typeof o.error === "string" ? o.error : (o.error.message || JSON.stringify(o.error)); return; }
+      var c = o.choices && o.choices[0];
+      if (!c) { return; }
+      var d = c.delta || c.message || {};
+      text += txt(d.content) || (typeof c.text === "string" ? c.text : "");
+      var r = d.reasoning_content || d.reasoning;
+      if (typeof r === "string") { reasoning += r; }
+      if (c.finish_reason) { why = c.finish_reason; }
+    }
+    function line(L) {   // 回傳 true 表示串流結束
+      L = L.trim();
+      if (L.indexOf("data:") !== 0) { return false; }
+      var data = L.slice(5).trim();
+      if (data === "[DONE]") { return true; }
+      try { eat(JSON.parse(data)); } catch (e) {}
+      return false;
+    }
+    function paint() {
+      var p = splitThink(text);
+      if (p[0].trim()) { out.innerHTML = md(p[0]); }
+      else if (reasoning || p[1]) { out.innerHTML = '<p class="dc-ai-wait">思考中…（已想 ' + (reasoning.length + p[1].length) + " 字）</p>"; }
+    }
     try {
-      res = await fetch(base() + "/chat/completions", {
-        method: "POST", headers: headers(), signal: ctrl.signal,
-        body: JSON.stringify({ model: modelSel.value, stream: true, temperature: 0.3, max_tokens: 900,
-          messages: [{ role: "system", content: SYSTEM }].concat(history) })
-      });
-      if (!res.ok) { throw new Error("http"); }
+      res = await post([{ role: "system", content: SYSTEM }].concat(history));
+      if (!res.ok) { throw await httpError(res); }
       var ct = res.headers.get("content-type") || "";
-      if (ct.indexOf("text/event-stream") < 0 || !res.body) {
-        var j = await res.json();
-        text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
-        out.innerHTML = md(stripThink(text)) || "<p>（模型沒有回覆內容）</p>";
-      } else {
+      if (ct.indexOf("text/event-stream") >= 0 && res.body) {
         var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", done = false;
         while (!done) {
           var r = await reader.read();
-          if (r.done) { break; }
+          if (r.done) { line(buf); break; }
           buf += dec.decode(r.value, { stream: true });
           var lines = buf.split(/\r?\n/);
           buf = lines.pop();
-          for (var i = 0; i < lines.length; i++) {
-            var L = lines[i].trim();
-            if (L.indexOf("data:") !== 0) { continue; }
-            var data = L.slice(5).trim();
-            if (data === "[DONE]") { done = true; break; }
-            try {
-              var c = JSON.parse(data).choices;
-              var delta = c && c[0] && (c[0].delta || c[0].message) || {};
-              if (typeof delta.content === "string") { text += delta.content; }
-            } catch (e) {}
-          }
-          var shown = stripThink(text);
-          if (shown.trim()) { out.innerHTML = md(shown); }
+          for (var i = 0; i < lines.length; i++) { if (line(lines[i])) { done = true; break; } }
+          paint();
         }
-        if (!stripThink(text).trim()) { out.innerHTML = "<p>（模型沒有回覆內容）</p>"; }
+        if (done) { reader.cancel().catch(function () {}); }
+      } else {
+        var raw = await res.text();
+        if (/^\s*data:/m.test(raw)) { raw.split(/\r?\n/).some(line); } else { eat(JSON.parse(raw)); }
       }
-      history.push({ role: "assistant", content: stripThink(text) });
+      var ans = settle(out, text, reasoning, why, srvErr);
+      if (ans) { history.push({ role: "assistant", content: ans }); }
+      else { history.pop(); }   // 沒答案的一輪不留在對話紀錄裡
     } catch (e) {
       history.pop();
-      if (text && stripThink(text).trim()) { out.insertAdjacentHTML("beforeend", '<p class="dc-ai-cut">（回覆中斷）</p>'); }
+      var aborted = e && e.name === "AbortError", part = splitThink(text)[0];
+      if (part.trim()) { out.innerHTML = md(part); out.insertAdjacentHTML("beforeend", '<p class="dc-ai-cut">（回覆中斷）</p>'); }
       else { out.remove(); }
-      note(explainError(e, res && !res.ok ? res : null), e && e.name === "AbortError" ? "" : "err");
-      if (!(e && e.name === "AbortError") && !(res && res.ok)) { if (!res) { connected = false; setState("未連線", "error"); } }
+      if (res && res.ok && !aborted) { note("模型服務回了看不懂的格式（" + ((e && e.message) || e) + "）。", "err"); }
+      else { note(explainError(e, res && !res.ok ? res : null), aborted ? "" : "err"); }
+      if (!aborted && !res) { connected = false; setState("未連線", "error"); }
     } finally {
       ctrl = null;
       setBusy(false);
@@ -179,7 +270,7 @@ export function initAI(getContext) {
   }
 
   btnConnect.addEventListener("click", connect);
-  modelSel.addEventListener("change", function () { save(KEY.model, modelSel.value); if (connected) { setState("已連線：" + modelSel.value, "ok"); } });
+  modelSel.addEventListener("change", function () { save(KEY.model, modelSel.value); thinkOff = true; if (connected) { setState("已連線：" + modelSel.value, "ok"); } });
   btnExplain.addEventListener("click", function () {
     send("請用白話解釋這次試算：碳價帶來什麼改變、哪些品項換了供應商、為什麼，以及成本代價。", "請 AI 解釋這次試算");
   });
