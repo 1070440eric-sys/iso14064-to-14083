@@ -4,7 +4,7 @@
    - 求解：assets/vendor/glpk/glpk.js（glpk.js 4.0.2，GPL-3.0，原檔未改），在瀏覽器內執行
    這支檔案只負責介面：讀資料、呼叫求解、把結果畫出來。 */
 import { buildModel, solveWithGLPK, transport } from "./calc/calculation.mjs";
-import { initAI } from "./decision-ai.js?v=20261206c";
+import { initAI } from "./decision-ai.js?v=20261206d";
 
 window.__dcBoot = true;
 
@@ -435,6 +435,42 @@ function renderFactors() {
 }
 
 /* ---------- 給 AI 的試算摘要：只放模型算出的數字，AI 只能引用這些 ---------- */
+/* 某品項各家的訂購量，例如「A 2,400、F 1,600」；run 是一次試算（last 或之前的） */
+function allocText(run, alloc, partId) {
+  var by = {};
+  run.model.offers.forEach(function (o) { if (o.part === partId) { by[o.supplier] = (by[o.supplier] || 0) + (alloc[o.id] || 0); } });
+  var parts = data.suppliers.filter(function (s) { return by[s.id] > 0; }).map(function (s) { return s.id + " " + nf(by[s.id]); });
+  return parts.length ? parts.join("、") : "不買";
+}
+function idList(a) { return a.length ? a.join("、") : "無"; }
+function activeList(alloc) {
+  var by = sumBySupplier(alloc);
+  return data.suppliers.filter(function (s) { return by[s.id] > 0; }).map(function (s) { return s.id; });
+}
+/* 一次試算的重點（給 AI 比較「上一次」和「這一次」用），只放模型算出的數字 */
+function aiBrief() {
+  if (!last) { return null; }
+  var b = last.base, o = last.opt, cfg = last.cfg, run = last;
+  var red = (b.carbon_kg - o.carbon_kg) / b.carbon_kg;
+  var L = [];
+  var lim = [];
+  if (Math.round(cfg.gamma * 100) !== DEF.gamma) { lim.push("單一來源上限 " + Math.round(cfg.gamma * 100) + "%"); }
+  if (Math.round(cfg.local_min * 100) !== DEF.local_min) { lim.push("在地比例 " + Math.round(cfg.local_min * 100) + "%"); }
+  if (cfg.max_suppliers !== DEF.max_suppliers) { lim.push("合作家數 " + cfg.max_suppliers + " 家"); }
+  if (cfg.min_quality !== DEF.min_quality) { lim.push("品質門檻 " + cfg.min_quality + " 分"); }
+  var dch = demChanged(last.data, last.scope);
+  if (dch.length) { lim.push("自訂需求：" + dch.map(function (p) { return p.name + " " + (p.demand ? nf(p.demand) : "不買"); }).join("、")); }
+  L.push("碳價 " + nf(last.cp) + " 元，" + (last.scope === "parts" ? "汽車零件" : "原物料") + "情境" + (lim.length ? "（" + lim.join("；") + "）" : "（限制都是預設值）") + "：");
+  L.push("- 排放 " + nf(b.carbon_kg / 1000, 2) + " t → " + nf(o.carbon_kg / 1000, 2) + " t，減少 " + nf(red * 100, 2) + "%；純採購 " + pctSigned((o.purchase_cost - b.purchase_cost) / b.purchase_cost) +
+    "，含固定合作費 " + pctSigned((o.cost - b.cost) / b.cost) + "；合作供應商 " + idList(activeList(o.allocation)));
+  var oo = sumBySupplier(o.allocation);
+  L.push("- 各供應商訂購量合計：" + data.suppliers.filter(function (s) { return oo[s.id] > 0; }).map(function (s) { return s.id + " " + nf(oo[s.id]); }).join("、"));
+  var ch = partsInScope().filter(function (p) { return allocText(run, b.allocation, p.id) !== allocText(run, o.allocation, p.id); });
+  L.push("- 和碳價 0 相比換了供應商的品項：" + (ch.length ? ch.map(function (p) {
+    return p.id + " " + p.name + "（" + allocText(run, b.allocation, p.id) + " → " + allocText(run, o.allocation, p.id) + "）";
+  }).join("；") : "無"));
+  return L.join("\n");
+}
 function offerLine(o, part) {
   var cp = last.cp, b = last.base.allocation[o.id] || 0, x = last.opt.allocation[o.id] || 0;
   var ub = Math.min(o.capacity, Math.floor(last.cfg.gamma * part.demand + 1e-9));
@@ -456,17 +492,23 @@ function aiContext() {
   }
   L.push("限制：同一品項向同一家最多買該品項需求量的 " + Math.round(cfg.gamma * 100) + "%，也不能超過那家的產能；每個品項向台灣在地供應商（" + localIds() + "）至少 " + Math.round(cfg.local_min * 100) +
     "%；合作家數最多 " + cfg.max_suppliers + " 家；品質低於 " + cfg.min_quality + " 分的報價不進模型；要嘛不買、要嘛至少買到 MOQ；啟用一家供應商要付一次固定合作費。");
+  var locs = data.suppliers.filter(function (s) { return s.local; }).map(function (s) { return s.id; });
+  var imps = data.suppliers.filter(function (s) { return !s.local; }).map(function (s) { return s.id; });
+  L.push("供應商分兩類：台灣在地 " + idList(locs) + "；海運進口 " + idList(imps) + "。描述供應商在地或進口時，以這一行為準。");
   L.push("供應商：" + data.suppliers.map(function (s) {
     var sh = supShare(s.id);
     return s.id + "＝" + s.region + "（" + (s.local ? "台灣在地" : "非在地，海運進口，運輸鏈有兩次轉運") + (sh === null ? "" : "，再生料 " + Math.round(sh * 100) + "%") +
       "，固定合作費 " + nf(s.fixed) + " 元，品質 " + s.quality + " 分）";
   }).join("；"));
+  L.push("讀法：碳價 0 的基準分配就已經符合上面所有限制。目前的分配和基準不同，原因是碳價把排放算進了成本；限制只決定每家最多、最少能買多少（例如單一來源上限讓同一品項要分給兩家），不是換供應商的原因。");
   L.push("整體結果（基準 → 目前）：");
   L.push("- 材料＋運輸排放：" + nf(b.carbon_kg / 1000, 2) + " t → " + nf(o.carbon_kg / 1000, 2) + " t，減少 " + nf(red * 100, 2) + "%（" + nf((b.carbon_kg - o.carbon_kg) / 1000, 2) + " t）");
   L.push("- 其中運輸排放：" + nf(b.transport_kg / 1000, 2) + " t → " + nf(o.transport_kg / 1000, 2) + " t");
   L.push("- 純採購金額：" + wan(b.purchase_cost) + " 萬元 → " + wan(o.purchase_cost) + " 萬元（" + pctSigned((o.purchase_cost - b.purchase_cost) / b.purchase_cost) + "）");
   L.push("- 含固定合作費：" + wan(b.cost) + " 萬元 → " + wan(o.cost) + " 萬元（" + pctSigned((o.cost - b.cost) / b.cost) + "）");
-  L.push("- 其中固定合作費：" + wan(b.fixed_cost) + " 萬元（啟用 " + activeIds(b.allocation) + "）→ " + wan(o.fixed_cost) + " 萬元（啟用 " + activeIds(o.allocation) + "）");
+  var actB = activeList(b.allocation), actO = activeList(o.allocation);
+  L.push("- 其中固定合作費：" + wan(b.fixed_cost) + " 萬元（合作 " + idList(actB) + "）→ " + wan(o.fixed_cost) + " 萬元（合作 " + idList(actO) + "）；新啟用 " +
+    idList(actO.filter(function (id) { return actB.indexOf(id) < 0; })) + "，不再合作 " + idList(actB.filter(function (id) { return actO.indexOf(id) < 0; })));
   L.push("- 內部碳成本：" + wan(o.carbon_cost) + " 萬元（只用來比較方案，不是實際要付的錢）");
   var bb = sumBySupplier(b.allocation), oo = sumBySupplier(o.allocation);
   L.push("- 各供應商訂購量合計：基準 " + data.suppliers.map(function (s) { return s.id + " " + nf(bb[s.id]); }).join("、") +
@@ -479,6 +521,7 @@ function aiContext() {
   });
   function block(p, title) {
     L.push(title + p.id + " " + p.name + "（需求 " + nf(p.demand) + " " + u + "，排放變化 " + signed(carbonDelta(p.id), 0) + " kg）：");
+    L.push("    分配：基準 " + allocText(last, b.allocation, p.id) + " → 目前 " + allocText(last, o.allocation, p.id));
     last.model.offers.filter(function (x) { return x.part === p.id; }).forEach(function (x) { L.push(offerLine(x, p)); });
     data.offers.filter(function (x) { return x.part === p.id && !last.model.offers.some(function (m) { return m.id === x.id; }); })
       .forEach(function (x) { L.push("    " + x.supplier + "：品質 " + x.quality + " 分，低於門檻，不進模型"); });
@@ -576,7 +619,7 @@ async function init() {
   }
   bind();
   bindDemand();
-  ai = initAI(aiContext);
+  ai = initAI(aiContext, aiBrief);
   run();
 }
 
