@@ -21,8 +21,8 @@ var SYSTEM = [
   "4. 這是模擬資料（匿名供應商、模擬價格與路線、公開代理係數），需要時用一句話提醒即可。",
   "5. 問題跟這次試算無關時，簡短回答後拉回試算。",
   "6. 解釋原因時，以「碳價把排放算進成本」為主：比較各家的含碳單價。限制條件只用來說明為什麼要分給兩家、為什麼買不到更多，不要說成換供應商的原因。",
-  "7. 供應商是台灣在地還是海運進口、基準和目前各買多少，照資料裡的「供應商分兩類」和「分配：基準 … → 目前 …」寫，不要自己推。",
-  "8. 資料裡有「上一次問 AI 時的試算」，使用者問差別時就比較兩次；沒有的話，直說你只看得到這一次的結果。"
+  "7. 供應商是台灣在地還是海運進口，照資料裡的「供應商分兩類」寫。各品項怎麼分，照「分配（碳價 0 的基準 → 目前）」那行寫：箭頭左邊是碳價 0 的基準，右邊是目前；「變化」寫的「不變」就是兩邊一樣。不要自己推。",
+  "8. 資料裡有「和上一次問 AI 時的試算相比」那一段時，使用者問差別就照那一段寫；那裡的「上一次」是上一次的試算結果，不是碳價 0 的基準。沒有那一段，就直說你只看得到這一次的結果。"
 ].join("\n");
 
 var $ = function (s) { return document.querySelector(s); };
@@ -98,14 +98,14 @@ function norm(raw) {
   return m[1] + (path || "/v1");
 }
 
-export function initAI(getContext, getBrief) {
+export function initAI(getContext, getRun) {
   var root = $("#dcAi");
   if (!root) { return { update: function () {} }; }
   var ep = $("#aiEndpoint"), modelSel = $("#aiModel"), keyIn = $("#aiKey"), remember = $("#aiRemember");
   var state = $("#aiState"), log = $("#aiLog"), btnExplain = $("#aiExplain"), btnStop = $("#aiStop");
   var form = $("#aiAskForm"), ask = $("#aiAsk"), btnConnect = $("#aiConnect"), corsHint = $("#aiCors");
   var connected = false, ctrl = null, history = [], ctxVersion = 0, histVersion = -1;
-  var usedBrief = null, prevBrief = null;   // 上一段對話用的試算重點：條件改了以後，讓 AI 能比較兩次
+  var usedRun = null, prevRun = null;   // 上一段對話用的試算：條件改了以後，讓 AI 能比較兩次
   var thinkOff = true;   // 請伺服器關掉思考；伺服器不接受這個參數就改成 false
 
   ep.value = norm(load(KEY.ep, DEFAULT_EP));
@@ -226,16 +226,14 @@ export function initAI(getContext, getBrief) {
 
   async function send(userText, display) {
     if (!connected) { return; }
-    var ctx = getContext();
-    if (!ctx) { note("先等試算完成，再請 AI 解釋。", "err"); return; }
+    var run = getRun ? getRun() : null;
     if (histVersion !== ctxVersion) { history = []; histVersion = ctxVersion; }
     var first = history.length === 0;
-    var brief = getBrief ? getBrief() : null;
-    if (first && usedBrief && usedBrief !== brief) { prevBrief = usedBrief; }
-    else if (first) { prevBrief = null; }
-    if (brief) { usedBrief = brief; }
-    var msg = first ? (prevBrief ? "【上一次問 AI 時的試算（只用來比較）】\n" + prevBrief + "\n\n" : "") +
-      "【試算結果（目前）】\n" + ctx + "\n\n【問題】\n" + userText : userText;
+    if (first) { prevRun = (usedRun && run && usedRun !== run) ? usedRun : null; }
+    var ctx = getContext(prevRun);
+    if (!ctx) { note("先等試算完成，再請 AI 解釋。", "err"); return; }
+    if (run) { usedRun = run; }
+    var msg = first ? "【試算結果】\n" + ctx + "\n\n【問題】\n" + userText : userText;
     history.push({ role: "user", content: msg });
     bubble("user", esc(display || userText));
     var out = bubble("ai", '<p class="dc-ai-wait">思考中…</p>');
@@ -316,7 +314,7 @@ export function initAI(getContext, getBrief) {
     send(q);
   });
   btnStop.addEventListener("click", function () { if (ctrl) { ctrl.abort(); } });
-  $("#aiClear").addEventListener("click", function () { history = []; usedBrief = null; prevBrief = null; log.innerHTML = ""; log.hidden = true; });
+  $("#aiClear").addEventListener("click", function () { history = []; usedRun = null; prevRun = null; log.innerHTML = ""; log.hidden = true; });
   remember.addEventListener("change", function () { if (!remember.checked) { save(KEY.key, null); } });
 
   setBusy(false);

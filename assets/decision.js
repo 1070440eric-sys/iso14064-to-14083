@@ -4,7 +4,7 @@
    - 求解：assets/vendor/glpk/glpk.js（glpk.js 4.0.2，GPL-3.0，原檔未改），在瀏覽器內執行
    這支檔案只負責介面：讀資料、呼叫求解、把結果畫出來。 */
 import { buildModel, solveWithGLPK, transport } from "./calc/calculation.mjs";
-import { initAI } from "./decision-ai.js?v=20261206d";
+import { initAI } from "./decision-ai.js?v=20261206e";
 
 window.__dcBoot = true;
 
@@ -447,29 +447,44 @@ function activeList(alloc) {
   var by = sumBySupplier(alloc);
   return data.suppliers.filter(function (s) { return by[s.id] > 0; }).map(function (s) { return s.id; });
 }
-/* 一次試算的重點（給 AI 比較「上一次」和「這一次」用），只放模型算出的數字 */
-function aiBrief() {
-  if (!last) { return null; }
-  var b = last.base, o = last.opt, cfg = last.cfg, run = last;
-  var red = (b.carbon_kg - o.carbon_kg) / b.carbon_kg;
-  var L = [];
-  var lim = [];
+function limText(run) {
+  var cfg = run.cfg, lim = [];
   if (Math.round(cfg.gamma * 100) !== DEF.gamma) { lim.push("單一來源上限 " + Math.round(cfg.gamma * 100) + "%"); }
   if (Math.round(cfg.local_min * 100) !== DEF.local_min) { lim.push("在地比例 " + Math.round(cfg.local_min * 100) + "%"); }
   if (cfg.max_suppliers !== DEF.max_suppliers) { lim.push("合作家數 " + cfg.max_suppliers + " 家"); }
   if (cfg.min_quality !== DEF.min_quality) { lim.push("品質門檻 " + cfg.min_quality + " 分"); }
-  var dch = demChanged(last.data, last.scope);
+  var dch = demChanged(run.data, run.scope);
   if (dch.length) { lim.push("自訂需求：" + dch.map(function (p) { return p.name + " " + (p.demand ? nf(p.demand) : "不買"); }).join("、")); }
-  L.push("碳價 " + nf(last.cp) + " 元，" + (last.scope === "parts" ? "汽車零件" : "原物料") + "情境" + (lim.length ? "（" + lim.join("；") + "）" : "（限制都是預設值）") + "：");
-  L.push("- 排放 " + nf(b.carbon_kg / 1000, 2) + " t → " + nf(o.carbon_kg / 1000, 2) + " t，減少 " + nf(red * 100, 2) + "%；純採購 " + pctSigned((o.purchase_cost - b.purchase_cost) / b.purchase_cost) +
-    "，含固定合作費 " + pctSigned((o.cost - b.cost) / b.cost) + "；合作供應商 " + idList(activeList(o.allocation)));
-  var oo = sumBySupplier(o.allocation);
-  L.push("- 各供應商訂購量合計：" + data.suppliers.filter(function (s) { return oo[s.id] > 0; }).map(function (s) { return s.id + " " + nf(oo[s.id]); }).join("、"));
-  var ch = partsInScope().filter(function (p) { return allocText(run, b.allocation, p.id) !== allocText(run, o.allocation, p.id); });
-  L.push("- 和碳價 0 相比換了供應商的品項：" + (ch.length ? ch.map(function (p) {
-    return p.id + " " + p.name + "（" + allocText(run, b.allocation, p.id) + " → " + allocText(run, o.allocation, p.id) + "）";
-  }).join("；") : "無"));
-  return L.join("\n");
+  return "碳價 " + nf(run.cp) + " 元、" + (run.scope === "parts" ? "汽車零件" : "原物料") + "情境、" + (lim.length ? lim.join("、") : "限制都是預設值");
+}
+function runRed(run) { return (run.base.carbon_kg - run.opt.carbon_kg) / run.base.carbon_kg; }
+/* 和使用者上一次問 AI 時的試算比較；差異由程式算好，AI 只要照著講 */
+function cmpText(prev) {
+  var L = [], o = last.opt, po = prev.opt;
+  L.push("和上一次問 AI 時的試算相比（「上一次」是指上一次的試算結果，不是碳價 0 的基準；格式都是「上一次 → 這一次」）：");
+  L.push("- 條件：" + limText(prev) + " → " + limText(last));
+  L.push("- 排放：" + nf(po.carbon_kg / 1000, 2) + " t（比自己的基準少 " + nf(runRed(prev) * 100, 2) + "%）→ " + nf(o.carbon_kg / 1000, 2) + " t（比自己的基準少 " + nf(runRed(last) * 100, 2) + "%）");
+  L.push("- 成本增幅（和各自碳價 0 的基準比）：純採購 " + pctSigned((po.purchase_cost - prev.base.purchase_cost) / prev.base.purchase_cost) + " → " + pctSigned((o.purchase_cost - last.base.purchase_cost) / last.base.purchase_cost) +
+    "；含固定合作費 " + pctSigned((po.cost - prev.base.cost) / prev.base.cost) + " → " + pctSigned((o.cost - last.base.cost) / last.base.cost));
+  L.push("- 合作供應商：" + idList(activeList(po.allocation)) + " → " + idList(activeList(o.allocation)));
+  if (prev.scope !== last.scope) {
+    L.push("- 兩次的情境不同（品項不一樣），只能比較整體，不能逐項比較。");
+    return L;
+  }
+  var ch = partsInScope().filter(function (p) { return allocText(prev, po.allocation, p.id) !== allocText(last, o.allocation, p.id); });
+  L.push("- 分配有變的品項：" + (ch.length ? "" : "無"));
+  ch.forEach(function (p) { L.push("    " + p.id + " " + p.name + "：" + allocText(prev, po.allocation, p.id) + " → " + allocText(last, o.allocation, p.id)); });
+  return L;
+}
+/* 某品項基準 → 目前各家增減，例如「A −2,400、G +2,400、F 不變」 */
+function deltaText(partId) {
+  var pb = perPart(last.base.allocation, partId), po = perPart(last.opt.allocation, partId), out = [], keep = [];
+  data.suppliers.forEach(function (s) {
+    var d = po[s.id] - pb[s.id];
+    if (d) { out.push(s.id + " " + (d > 0 ? "+" : "−") + nf(Math.abs(d))); }
+    else if (pb[s.id] > 0) { keep.push(s.id); }
+  });
+  return out.concat(keep.length ? [keep.join("、") + " 不變"] : []).join("、");
 }
 function offerLine(o, part) {
   var cp = last.cp, b = last.base.allocation[o.id] || 0, x = last.opt.allocation[o.id] || 0;
@@ -479,7 +494,7 @@ function offerLine(o, part) {
     "、可買上限 " + nf(ub) + (ub < o.capacity ? "（需求量的 " + Math.round(last.cfg.gamma * 100) + "%，不是產能上限）" : "（受產能限制）") +
     "；訂購量 基準 " + nf(b) + " → 目前 " + nf(x);
 }
-function aiContext() {
+function aiContext(prev) {
   if (!last) { return null; }
   var b = last.base, o = last.opt, u = unitOf(last.scope), cfg = last.cfg;
   var red = (b.carbon_kg - o.carbon_kg) / b.carbon_kg;
@@ -521,13 +536,13 @@ function aiContext() {
   });
   function block(p, title) {
     L.push(title + p.id + " " + p.name + "（需求 " + nf(p.demand) + " " + u + "，排放變化 " + signed(carbonDelta(p.id), 0) + " kg）：");
-    L.push("    分配：基準 " + allocText(last, b.allocation, p.id) + " → 目前 " + allocText(last, o.allocation, p.id));
+    L.push("    分配（碳價 0 的基準 → 目前）：" + allocText(last, b.allocation, p.id) + " → " + allocText(last, o.allocation, p.id) + "；變化：" + deltaText(p.id));
     last.model.offers.filter(function (x) { return x.part === p.id; }).forEach(function (x) { L.push(offerLine(x, p)); });
     data.offers.filter(function (x) { return x.part === p.id && !last.model.offers.some(function (m) { return m.id === x.id; }); })
       .forEach(function (x) { L.push("    " + x.supplier + "：品質 " + x.quality + " 分，低於門檻，不進模型"); });
   }
-  if (changed.length) { L.push("換了供應商的品項："); changed.forEach(function (p) { block(p, "* "); }); }
-  else { L.push("換了供應商的品項：無（分配和基準相同）"); }
+  if (changed.length) { L.push("和碳價 0 的基準相比，換了供應商的品項："); changed.forEach(function (p) { block(p, "* "); }); }
+  else { L.push("和碳價 0 的基準相比，換了供應商的品項：無（分配和基準相同）"); }
   if (same.length) { L.push("分配沒變的品項：" + same.map(function (p) { return p.id + " " + p.name; }).join("、")); }
   var sp = curParts().find(function (p) { return p.id === sel; });
   if (sp && changed.indexOf(sp) < 0 && sp.scope === last.scope) { block(sp, "使用者目前在看的品項："); }
@@ -536,6 +551,7 @@ function aiContext() {
     L.push("模擬 KPI（挑預設碳價用的標準，不是模型限制）：減碳 ≥ 10% " + (red >= 0.1 ? "達到" : "未達") + "；純採購與含固定費增幅 ≤ 3% " +
       (((o.purchase_cost - b.purchase_cost) / b.purchase_cost <= 0.03 && (o.cost - b.cost) / b.cost <= 0.03) ? "達到" : "超過"));
   }
+  if (prev && prev !== last) { L.push(""); cmpText(prev).forEach(function (x) { L.push(x); }); }
   return L.join("\n");
 }
 
@@ -619,7 +635,7 @@ async function init() {
   }
   bind();
   bindDemand();
-  ai = initAI(aiContext, aiBrief);
+  ai = initAI(aiContext, function () { return last; });
   run();
 }
 
