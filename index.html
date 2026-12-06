@@ -7,7 +7,7 @@
 <title>從 ISO 14064 到 ISO 14083｜一趟看得懂的運輸鏈碳排展</title>
 <meta name="description" content="一個給零基礎讀者的互動式科普網站：從企業熟悉的 ISO 14064-1 溫室氣體盤查，一步步理解 ISO 14083 如何量化貨運與客運運輸鏈的排放。">
 <link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
-<link rel="stylesheet" href="./assets/styles.css?v=20261206a">
+<link rel="stylesheet" href="./assets/styles.css?v=20261206b">
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
 /* 使用者手動選過深色／淺色就沿用；沒選過就跟著系統（在 CSS 載入前先設好，避免閃一下白） */
 try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
@@ -1477,6 +1477,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <p class="why">每題選一個答案，馬上看對錯和解釋；最後會算分數。可以切換本展題庫，或經濟部 iPAS 淨零碳規劃管理師考過的相關題目。</p>
       </header>
       <div class="body">
+        <p class="quiz-more">想一次寫完整的？60 題分成 A、B 兩張卷，各 30 題：<a href="./quiz.html" target="_blank" rel="noopener">開啟測驗卷（新分頁）↗</a></p>
         <ul class="quiz" id="quiz">
           <li>
             <button type="button" class="quiz-btn" id="qb-1" aria-expanded="false" aria-controls="qa-1">ISO 14064-1 在處理什麼問題？</button>
@@ -1675,7 +1676,8 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 <p class="sr" id="tanLive" aria-live="polite"></p>
 <button type="button" class="tan-show" id="tanShow" hidden aria-label="叫出導覽吉祥物碳碳">碳碳</button>
 
-<script src="./assets/app.js?v=20261206b"></script>
-<script src="./assets/mascot.js?v=20261206a"></script>
+<script src="./assets/quiz-bank.js?v=20261206a"></script>
+<script src="./assets/app.js?v=20261206c"></script>
+<script src="./assets/mascot.js?v=20261206b"></script>
 </body>
 </html>
