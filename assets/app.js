@@ -1804,7 +1804,8 @@
       "目前情境：<strong>" + m.name + "</strong>（強度 " + m.g.toFixed(3) + " kg CO₂e/tkm，" + m.src + "）。" +
       (m.hub
         ? "主線前後各加一段公路接駁與一次轉運，所以就算主線很乾淨，總強度也不會等於主線的強度——這正是 14083 要你看見的<strong>鏈結構</strong>。"
-        : "全程公路不需要轉運站，TCE 從 5 個變 3 個，但三段都用同一個高強度，總排放因此最高。") +
+        : "全程公路不需要轉運站，TCE 從 5 個變 3 個，但三段都用公路的高強度，總排放約是同距離走貨列（公鐵聯運）的 " +
+          (total / (0.150 * (SB_PRE + SB_POST) * mass + 2 * SB_HUB * mass + SB.rail.g * dist * mass)).toFixed(1) + " 倍；空運還會更高。") +
       " 數字為教學示範，<strong>不是</strong>符合 ISO 14083 的正式盤查結果。";
   }
   if (sbChain) {
