@@ -8,7 +8,7 @@
 <meta name="description" content="把 ISO 14083 運輸鏈算法放進採購決策：13 種汽車零件、8 家模擬供應商，拉動內部碳價，看最佳化模型怎麼重新分配訂單，以及排放與成本各變多少。">
 <link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
 <link rel="stylesheet" href="./assets/styles.css?v=20261206b">
-<link rel="stylesheet" href="./assets/decision.css?v=20261206d">
+<link rel="stylesheet" href="./assets/decision.css?v=20261207a">
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
 try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
 </head>
@@ -48,7 +48,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
       <h1 id="dcTitle">運輸鏈算出來了，<br>下一步：這批零件該跟誰買？</h1>
       <p class="lede">
         前面的展區教你把一批貨的運輸鏈拆成 TCE、一段一段算排放。這一頁把同一套算法放進<strong>採購</strong>：
-        13 種汽車零件、8 家候選供應商（4 家台灣在地、4 家海運進口），每家的再生料比例不同、運輸路線也不同。
+        13 種汽車零件、8 家候選供應商（台灣在地 4 家；海運進口 4 家：中國 1 家、歐洲 3 家），每家的再生料比例不同、運輸路線也不同。
         你來決定「每噸碳算多少錢」（模擬的內部碳價，不是環境部碳費），最佳化模型會在價格、品質、在地比例與供應限制之下，重新分配訂單。
       </p>
 
@@ -87,6 +87,12 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
                 <button type="button" class="btn ghost" data-cp="1500">1,500</button>
                 <button type="button" class="btn ghost" data-cp="1900" id="cpDefaultBtn">1,900（預設）</button>
                 <button type="button" class="btn ghost" data-cp="4000">4,000</button>
+              </div>
+              <div class="slider dc-cpt">
+                <label for="cpT">運輸碳價：<output id="cpTOut">1,900</output> 元／t CO₂e<span id="cpTNote">（跟上面的碳價相同）</span></label>
+                <input id="cpT" type="range" min="0" max="6000" step="100" value="1900" disabled>
+                <label class="dc-link"><input type="checkbox" id="cpLink" checked> 運輸碳價跟上面的碳價相同（預設）</label>
+                <small>取消勾選，就能把運輸碳另外訂價：運輸碳價越高，越傾向距離近的供應商。</small>
               </div>
             </div>
 
@@ -256,7 +262,8 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <p>
           這裡用的是<strong>混合整數線性規劃（MILP）</strong>，不是生成式 AI：求解器在所有符合限制的訂單組合裡，找出總成本最低的那一個，同樣的輸入每次都得到同樣的答案。
         </p>
-        <p class="dc-formula">最小化　固定合作費 ＋ Σ［單價 ＋ 碳價 ×（材料排放＋運輸排放）÷ 1000］× 訂購量</p>
+        <p class="dc-formula">最小化　固定合作費 ＋ Σ［單價 ＋（材料碳價 × 材料排放 ＋ 運輸碳價 × 運輸排放）÷ 1000］× 訂購量</p>
+        <p class="caption">材料碳和運輸碳可以用不同的內部碳價（預設兩者相同）。企業可能用不同方式管理兩者，例如物流合約另外計價；把運輸碳價調高，模型會偏向距離近的供應商。</p>
         <div class="dc-table-wrap">
           <table class="compare dc-rules">
             <thead><tr><th scope="col">限制</th><th scope="col">規則（括號內為預設值）</th></tr></thead>
@@ -275,11 +282,11 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 
         <h3 class="sub">資料與求解器</h3>
         <ul class="dc-list">
-          <li><strong>資料版本：</strong><span id="metaVer">碳路領航計算組 v4.1（AR6 GWP100）</span>；15 個品項（13 種零件＋2 種原物料）、120 組候選報價、8 家匿名供應商（A～H，台灣在地與海運進口各 4 家）。供應商是依一套先定好的規則產生的模擬廠商：加價依再生料比例內插，固定費每家 48,000 元、進口另加 5,000 元、再生料 65% 以上另加 24,000 元。</li>
+          <li><strong>資料版本：</strong><span id="metaVer">碳路領航計算組 v4.2（AR6 GWP100）</span>；15 個品項（13 種零件＋2 種原物料）、120 組候選報價、8 家匿名供應商（A～H；台灣在地 4 家，海運進口 4 家：中國華東 1 家、德國、荷蘭、瑞典各 1 家）。供應商是依一套先定好的規則產生的模擬廠商：加價依再生料比例內插（荷蘭 E 的 90% 為外推），固定費每家 48,000 元、進口另加 5,000 元、再生料 65% 以上另加 24,000 元。</li>
           <li><strong>計算邊界：</strong><span id="metaBoundary">只算所列材料代理與上游物流，不含完整零件製程、損耗與未列材料；原物料與零件分開求解。</span></li>
           <li><strong>材料係數：</strong>國際 EPD 與產業平均資料（EN 15804+A2／EF 3.1，IPCC AR6 GWP100）；鋼、鋁、銅、PP 各有原生與再生兩個值，鑄鐵各家共用同一個代理值；其中銅（全球銅陰極平均，含初級與次級銅）與原生 PP 是用各氣體分項重算成 AR6。都是代理值，不是台灣供應商的產品碳足跡。</li>
-          <li><strong>運輸係數：</strong>GLEC Framework v3.1（2025 年 2 月修訂版）預設值，WTW（含燃料上游），以 AR6 換算、對齊 ISO 14083；公路為歐洲 34–40 t 聯結車值依 GLEC 規則對亞洲加 22%，海運依航線取值：中國、日本、韓國進口用東北亞區內貨櫃航線，越南進口用東南亞—東北亞航線（每 TEU 依 GLEC 標準以 10 t 換算成 tkm；港到港距離取自 Fluent Cargo），轉運站為一般常溫轉運站的預設值。都是產業平均，不是實際承運商或港口資料。
-            加 22% 的規則在 GLEC 裡適用「中國以外的亞洲」；供應商 A 在中國境內那 80 km，GLEC v3.1 另有中國專用表，這裡為了簡化沿用同一個值。改用中國表（35–40 t 聯結車）重算，碳價 1,900 元時減碳率一樣是 24.03%。
+          <li><strong>運輸係數：</strong>GLEC Framework v3.1（2025 年 2 月修訂版）預設值，WTW（含燃料上游），以 AR6 換算、對齊 ISO 14083；公路用歐洲 34–40 t 聯結車值：亞洲路段依 GLEC 規則加 22%（0.12322），歐洲路段直接用歐洲值（0.101）；海運依航線取值：中國進口用東北亞區內貨櫃航線，歐洲進口用亞洲—北歐航線（遠洋大船每 TEU-km 排放較低，但距離長 20 倍以上；每 TEU 依 GLEC 標準以 10 t 換算成 tkm；港到港距離取自 Fluent Cargo，中途每轉船一次多算一次轉運），轉運站為一般常溫轉運站的預設值。都是產業平均，不是實際承運商或港口資料。
+            加 22% 的規則在 GLEC 裡適用「中國以外的亞洲」；供應商 A 在中國境內那 80 km，GLEC v3.1 另有中國專用表，這裡為了簡化沿用同一個值。改用中國表（35–40 t 聯結車）重算，碳價 1,900 元時減碳率一樣是 27.11%。
             鐵路係數（歐盟柴油平均）目前沒有路線用到，只是列出來。</li>
           <li><strong>GWP 版本：</strong>依 ISO 14064-1:2018 採 IPCC 最新的 100 年 GWP，也就是 AR6。台灣環境部的法定盤查申報目前仍採 AR5，正式申報時要依主管機關規定。</li>
           <li><strong>求解器：</strong>在你的瀏覽器裡用 glpk.js（GLPK）即時求解，不連任何伺服器。計算組用 Python（SciPy／HiGHS）求出的碳價 0 與預設碳價兩組結果，和這裡的 GLPK 在同一份資料上比對，訂單分配、成本與排放完全一致；0–4,000 元共 41 個碳價點也逐點一致。</li>
@@ -295,12 +302,12 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
           <p class="foot-team-name">臺中科大 AIBILA Lab.</p>
         </div>
       </div>
-      <p>計算模型與資料：碳路領航計算組 v4.1（AR6，8 家供應商）｜求解器：<a href="https://github.com/jvail/glpk.js">glpk.js</a> 4.0.2（GPL-3.0，原檔未修改）<br>純靜態網頁・試算在瀏覽器內完成・無追蹤、無登入、無資料庫</p>
+      <p>計算模型與資料：碳路領航計算組 v4.2（AR6，8 家供應商，材料／運輸分開碳價）｜求解器：<a href="https://github.com/jvail/glpk.js">glpk.js</a> 4.0.2（GPL-3.0，原檔未修改）<br>純靜態網頁・試算在瀏覽器內完成・無追蹤、無登入、無資料庫</p>
     </footer>
   </main>
 </div>
 
-<script type="module" src="./assets/decision.js?v=20261206i"></script>
+<script type="module" src="./assets/decision.js?v=20261207a"></script>
 <script>
 /* 直接點開本機檔案（file://）時，瀏覽器不會執行模組，試算台就不會啟動；給一句看得懂的提示 */
 setTimeout(function () {

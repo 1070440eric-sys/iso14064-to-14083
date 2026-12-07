@@ -134,7 +134,7 @@
 .dc-route h4 em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .dc-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
 .dc-leg{flex:1 1 150px;border:1px solid var(--rule-soft);border-left:4px solid var(--road);border-radius:3px;padding:7px 10px;background:var(--paper);min-width:0}
-.dc-leg.sea,.dc-leg.sea_se_ne{border-left-color:var(--sea)}
+.dc-leg.sea,.dc-leg.sea_eu_asia{border-left-color:var(--sea)}
 .dc-leg.rail{border-left-color:var(--rail)}
 .dc-leg.hub{border-left-color:var(--hub);flex:0 1 130px}
 .dc-leg b{display:block;font-size:13.5px}
@@ -144,7 +144,7 @@
 .dc-route-tot b{font-family:var(--mono)}
 .dc-factors{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 0}
 .dc-factor{border-left:3px solid var(--road);padding:4px 0 4px 10px}
-.dc-factor.sea,.dc-factor.sea_se_ne{border-left-color:var(--sea)}
+.dc-factor.sea,.dc-factor.sea_eu_asia{border-left-color:var(--sea)}
 .dc-factor.rail{border-left-color:var(--rail)}
 .dc-factor.hub{border-left-color:var(--hub)}
 .dc-factor b{display:block;font-family:var(--mono);font-size:17px}
@@ -201,3 +201,10 @@
 .dc-ai-grid .dc-ai-check{flex-direction:row;align-items:center;gap:8px;align-self:end}
 .dc-ai-row{display:flex;gap:10px;align-items:center;margin:12px 0 0}
 .dc-ai-set code{font-family:var(--mono);font-size:12.5px;background:var(--paper-2);padding:1px 5px;border-radius:2px;word-break:break-all}
+
+/* v4.2：運輸碳價（預設跟材料碳價連動） */
+.dc-cpt{margin-top:10px}
+.dc-cpt input[type=range]:disabled{opacity:.45}
+.dc-cpt .dc-link{display:flex;gap:8px;align-items:center;font-size:.86rem;color:var(--ink-soft);margin-top:4px;cursor:pointer}
+.dc-cpt .dc-link input{width:auto;margin:0}
+.dc-cpt small{display:block;font-size:.8rem;color:var(--ink-soft);margin-top:2px}
