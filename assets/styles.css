@@ -1111,7 +1111,7 @@ details.more .fam,details.more .chain-run{margin-left:0!important}
 .rail-ext:hover{border-color:var(--signal)}
 .next-ext a{font-weight:600;white-space:nowrap}
 @media (max-width:1000px){.rail-ext{display:none}}
-@media (max-width:640px){.topnav-ext{display:none}}
+.topnav a.topnav-ext{color:var(--signal);font-weight:600}  /* 手機也要看得到延伸展區入口 */
 /* ---------- 展區 06 題庫切換（本展題庫／iPAS 公告試題） ---------- */
 .quiz-modes{margin:0 0 14px}
 .quiz-modes .case-switch{margin:0}
