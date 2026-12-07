@@ -353,7 +353,7 @@
   /* ---------------------------------------------------------
      3b. 測驗：把展開式問答升級成選擇題（無 JS 時保留原本的問答）
      --------------------------------------------------------- */
-  /* 題庫在 assets/quiz-bank.js（展區 07 和測驗卷頁共用）；沒載到就保留下面的展開式問答 */
+  /* 題庫在 assets/quiz-bank.js（展區 06 和測驗卷頁共用）；沒載到就保留下面的展開式問答 */
   var QB = window.QUIZ_BANK || { site: [], ipas: [] };
   var QUIZ = QB.site || [], IPAS = QB.ipas || [];
   var ROUND = 8, quizMode = "site";
@@ -386,7 +386,7 @@
     quizRoot.parentNode.insertBefore(modes, quizRoot);
     var modeNote = document.getElementById("quizModeNote");
     var NOTE = {
-      site: "本展自編題目，答案都在前面的展區與延伸展區裡。",
+      site: "本展自編題目，答案都在各展區與延伸展區裡。",
       ipas: '題目與選項取自經濟部 iPAS 淨零碳規劃管理師 115 年公告試題（初級、中級），只收錄跟本展有關的題目：運輸、14064-1 的類別、GWP 與 ISO 14067；解析是本展寫的。' +
         '<a href="https://ipd.nat.gov.tw/ipas/certification/NZ/learning-resources" target="_blank" rel="noopener noreferrer">iPAS 官方學習資源</a>'
     };

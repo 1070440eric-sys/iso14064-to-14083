@@ -1112,7 +1112,7 @@ details.more .fam,details.more .chain-run{margin-left:0!important}
 .next-ext a{font-weight:600;white-space:nowrap}
 @media (max-width:1000px){.rail-ext{display:none}}
 @media (max-width:640px){.topnav-ext{display:none}}
-/* ---------- 展區 07 題庫切換（本展題庫／iPAS 公告試題） ---------- */
+/* ---------- 展區 06 題庫切換（本展題庫／iPAS 公告試題） ---------- */
 .quiz-modes{margin:0 0 14px}
 .quiz-modes .case-switch{margin:0}
 .qm-tab{padding:10px 16px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card);font-size:15px;cursor:pointer}

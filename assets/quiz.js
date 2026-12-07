@@ -1,5 +1,5 @@
 /* 測驗卷頁（quiz.html）：A／B 卷各 30 題
-   - 題庫在 quiz-bank.js，和展區 07 的隨機 8 題共用；每題的 p 欄位決定收在哪一張卷。
+   - 題庫在 quiz-bank.js，和展區 06 的隨機 8 題共用；每題的 p 欄位決定收在哪一張卷。
    - 交卷前可以改答案；交卷後看分數和每題解析，再換另一張卷。
    - 作答進度只存在這個分頁（sessionStorage），關掉分頁就清掉。 */
 (function () {
@@ -125,7 +125,7 @@
       " 題。" + (done ? "已交卷，下面每一題都有解析。" : "每題選一個答案，交卷前都可以改；全部選完再按最下面的「交卷」。") + "</p></div>";
     if (done) { html += '<div class="qp-result" id="qpResult" aria-live="polite">' + resultHTML(p) + "</div>"; }
     html += '<div class="qp-body" id="qpBody">';
-    html += '<h3 class="qp-sec">一、本展題目 <small>答案都在前面的展區</small></h3><ol class="quiz quiz-mc qp-list">';
+    html += '<h3 class="qp-sec">一、本展題目 <small>答案都在各展區</small></h3><ol class="quiz quiz-mc qp-list">';
     L.forEach(function (x, i) { if (x.kind === "site") { html += qHTML(x, i, done, st.ans[i]); } });
     html += "</ol>";
     if (nIpas) {

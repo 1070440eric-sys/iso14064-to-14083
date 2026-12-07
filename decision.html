@@ -7,7 +7,7 @@
 <title>延伸展區｜低碳採購試算：從算對到選對</title>
 <meta name="description" content="把 ISO 14083 運輸鏈算法放進採購決策：13 種汽車零件、8 家模擬供應商，拉動內部碳價，看最佳化模型怎麼重新分配訂單，以及排放與成本各變多少。">
 <link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
-<link rel="stylesheet" href="./assets/styles.css?v=20261206b">
+<link rel="stylesheet" href="./assets/styles.css?v=20261207b">
 <link rel="stylesheet" href="./assets/decision.css?v=20261207a">
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
 try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
@@ -227,23 +227,23 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
         <p class="no">延伸 02</p>
         <h2 id="legsTitle">運輸那一段，就是展區 04 的 TCE</h2>
         <p class="why">問題：上面表格裡的「運輸排放」是怎麼來的？</p>
-        <p class="goal"><b>看完你會知道</b>每家供應商的運輸鏈怎麼拆段、每段怎麼算，以及為什麼換一套係數，數字就跟展區 06 不一樣。</p>
+        <p class="goal"><b>看完你會知道</b>每家供應商的運輸鏈怎麼拆段、每段怎麼算，以及為什麼換一套係數，數字就跟展區 05 不一樣。</p>
       </header>
       <div class="body">
         <p>
-          做法和展區 04、06 一樣：運輸段＝<strong>重量（t）× 距離（km）× 排放強度</strong>，轉運站＝<strong>重量（t）× 轉運強度</strong>，各段加總。
+          做法和展區 04、05 一樣：運輸段＝<strong>重量（t）× 距離（km）× 排放強度</strong>，轉運站＝<strong>重量（t）× 轉運強度</strong>，各段加總。
           差別在於這裡是「每買一件零件」要分攤多少，所以重量用的是<strong>單件出貨重量</strong>。
           下面跟著上方表格目前選的品項：<b id="legsPart">—</b>。
         </p>
         <div class="dc-routes" id="dcRoutes"><p class="dc-empty">試算資料載入後顯示</p></div>
 
-        <h3 class="sub">為什麼這裡的公路係數和展區 06 不一樣？</h3>
+        <h3 class="sub">為什麼這裡的公路係數和展區 05 不一樣？</h3>
         <div class="dc-factors" id="dcFactors"></div>
         <div class="note">
           <p>
-            展區 06 的案例 A 是重現指南裡的範例，所以照用指南的示範值（公路 0.150 kg CO₂e/tkm）；這裡用的是 <strong>GLEC Framework v3.1</strong> 的產業預設值（公路約 0.123，歐洲聯結車值依 GLEC 規則對亞洲加 22%），同樣是 WTW、對齊 ISO 14083。
+            展區 05 的案例 A 是重現指南裡的範例，所以照用指南的示範值（公路 0.150 kg CO₂e/tkm）；這裡用的是 <strong>GLEC Framework v3.1</strong> 的產業預設值（公路約 0.123，歐洲聯結車值依 GLEC 規則對亞洲加 22%），同樣是 WTW、對齊 ISO 14083。
             同一條 6,500 tkm 的路線，用這套係數算：拆開運輸鏈 <strong>364.3</strong> kg CO₂e、全程套公路 <strong>800.9</strong> kg CO₂e，差 55%；
-            展區 06 用指南係數則是 318.3 對 975.0，差 67%。<br>
+            展區 05 用指南係數則是 318.3 對 975.0，差 67%。<br>
             <strong>算法一樣、係數來源不同，數字就不同</strong>——這就是為什麼比較供應商之前，要先統一計算口徑。
           </p>
         </div>
