@@ -132,7 +132,7 @@ export function initAI(getContext, getRun) {
     if (res && res.status === 404) { return "模型伺服器回應錯誤（HTTP 404）：端點通常是 …/v1，目前是 " + base() + "。" + said; }
     if (res) { return "模型伺服器回應錯誤（HTTP " + res.status + "）。" + said; }
     if (e && e.name === "AbortError") { return "已停止。"; }
-    return "連不到 " + base() + "。請確認：① 服務正在執行，網址正確（本機以外要用 https；用 Tailscale 網址時，這台裝置也要登入同一個 tailnet）；② 直接連 Strata 時，它的 cors_origins 要加入 " + location.origin + "（經 New API 則不用）；③ 瀏覽器詢問是否允許存取本機或私人網路時按允許。";
+    return "連不到 " + base() + "。請確認：① 服務正在執行，網址正確（本機以外要用 https；私人網路的網址，這台裝置也要連得到那個網路）；② 模型服務的 CORS 要允許 " + location.origin + "；③ 瀏覽器詢問是否允許存取本機或私人網路時按允許。";
   }
 
   /* 錯誤訊息屬於當時的連線狀態：重新連線時先清掉，連上後就不會留著舊的錯誤 */
@@ -303,6 +303,24 @@ export function initAI(getContext, getRun) {
 
   btnConnect.addEventListener("click", connect);
   modelSel.addEventListener("change", function () { save(KEY.model, modelSel.value); thinkOff = true; if (connected) { setState("已連線：" + modelSel.value, "ok"); } });
+  /* 公開網站沒有模型連線：提供一份預設條件的解說範例（團隊用本地模型產生、人工核對後整理），讓訪客知道 AI 會講什麼 */
+  var SAMPLE = [
+    "**解說範例**（預設條件：內部碳價 1,900 元、汽車零件、預設限制；由團隊的本地模型產生，人工核對後整理）",
+    "【結論】把碳成本算進來後，13 個品項裡只有 2 個換了供應商：總排放從 763.20 t 降到 556.28 t（−27.11%），採購加固定合作費多 0.97%，在 3% 以內。",
+    "【換了哪些】",
+    "- P01 電池模組鋁外殼：600 件從 A（中國華東）改向 E（荷蘭），F 保留 400 件",
+    "- P06 鋁合金輪圈：2,400 件從 A 改向 E，F 保留 1,600 件",
+    "【為什麼】E 的單價最高，但再生鋁 90%，材料碳少很多；算進碳成本後，每件輪圈 E 是 2,738.7 元，比 A 的 2,765.3 元便宜。台灣的 G 只貴 1.4 元，運輸碳價調高約 11% 就會換回 G。",
+    "【限制】同一家最多買 60%，每個品項在地至少 40%，所以台灣的 F 保留四成訂單。"
+  ].join("\n");
+  $("#aiSample").addEventListener("click", function () {
+    var run = getRun ? getRun() : null;
+    var red = run && run.base && run.opt ? (run.base.carbon_kg - run.opt.carbon_kg) / run.base.carbon_kg : null;
+    var isDefault = run && run.scope === "parts" && run.cp === 1900 && run.cpT === 1900 && red !== null && Math.abs(red - 0.2711) < 0.0005;
+    if (!isDefault) { note("這是預設條件的範例；你目前調過條件，數字會和上面的表格不同。按「恢復預設」再看會對得上。"); }
+    bubble("ai", md(SAMPLE));
+  });
+
   btnExplain.addEventListener("click", function () {
     send("請用白話解釋這次試算：碳價帶來什麼改變、哪些品項換了供應商、為什麼，以及成本代價。", "請 AI 解釋這次試算");
   });

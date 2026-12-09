@@ -661,8 +661,8 @@ table.compare tbody th{background:var(--paper-2);font-weight:600;width:120px}
 .bar-track{position:relative;height:22px;background:var(--paper-2);border-radius:2px;overflow:hidden;border:1px solid var(--rule-soft)}
 /* 25% 間距的刻度線，讓柱長對應真正的百分比，而不是相對最大值 */
 .bar-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--grid-line) calc(25% - 1px) 25%)}
-.bar-fill{display:block;height:100%;background:var(--sea)}
-.bar.alt .bar-fill{background:var(--hub)}
+.bar-track .bar-fill{display:block;height:100%;background:var(--sea)}  /* 只套在 span 長條，不要撐開 SVG 的 rect */
+.bar.alt .bar-track .bar-fill{background:var(--hub)}
 .bar-val{font-family:var(--mono);font-size:13.5px;text-align:right}
 .bar-name{font-family:var(--serif)}
 .bar-axis{grid-column:2;display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted);padding-top:2px}

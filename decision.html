@@ -7,7 +7,7 @@
 <title>延伸展區｜低碳採購試算：從算對到選對</title>
 <meta name="description" content="把 ISO 14083 運輸鏈算法放進採購決策：13 種汽車零件、8 家模擬供應商，拉動內部碳價，看最佳化模型怎麼重新分配訂單，以及排放與成本各變多少。">
 <link rel="icon" type="image/svg+xml" href="./assets/img/logo-mark.svg">
-<link rel="stylesheet" href="./assets/styles.css?v=20261207c">
+<link rel="stylesheet" href="./assets/styles.css?v=20261209a">
 <link rel="stylesheet" href="./assets/decision.css?v=20261207a">
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");
 try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); } } catch (e) {}</script>
@@ -127,7 +127,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
                 </div>
                 <div class="slider">
                   <label for="maxSup">合作家數上限：<output id="maxSupOut">3</output> 家</label>
-                  <input id="maxSup" type="range" min="1" max="3" step="1" value="3">
+                  <input id="maxSup" type="range" min="1" max="8" step="1" value="3">
                 </div>
                 <div class="slider">
                   <label for="minQ">品質門檻：<output id="minQOut">80</output> 分</label>
@@ -192,12 +192,13 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             <span class="dc-ai-state" id="aiState">未連線</span>
           </div>
           <p class="caption">訂單分配與所有數字都由上面的最佳化模型算出；AI 只負責用白話解釋、回答追問，不會改數字。
-          要連到你們自己的模型服務（OpenAI 相容 API，例如團隊的 New API 閘道或本機的 Strata），試算摘要只會送到那裡；用哪個模型，看連線後的清單。沒有連線時，上面的規則式說明照樣可用。</p>
+          要連到你們自己的模型服務（OpenAI 相容 API）才會啟用，試算摘要只會送到那裡；公開網站不附模型連線。沒有連線時，上面的規則式說明照樣可用，也可以先看預設條件的解說範例。</p>
           <div class="dc-ai-actions">
             <button type="button" class="btn primary" id="aiExplain" disabled>請 AI 解釋這次試算</button>
+            <button type="button" class="btn" id="aiSample">看解說範例</button>
             <form class="dc-ai-ask" id="aiAskForm">
               <label class="sr" for="aiAsk">追問 AI</label>
-              <input id="aiAsk" type="text" placeholder="追問，例如：為什麼輪圈改向 G 買？" autocomplete="off" disabled>
+              <input id="aiAsk" type="text" placeholder="追問，例如：為什麼不選台灣的 G？" autocomplete="off" disabled>
               <button type="submit" class="btn" disabled>送出</button>
             </form>
             <button type="button" class="btn ghost" id="aiStop" hidden>停止</button>
@@ -213,7 +214,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
                 <label class="dc-ai-check"><input id="aiRemember" type="checkbox"> 在這個瀏覽器記住 key</label>
               </div>
               <p class="dc-ai-row"><button type="button" class="btn" id="aiConnect">連線／重新連線</button><button type="button" class="linkish" id="aiClear">清除對話</button></p>
-              <p class="caption">端點建議填團隊的 New API 網址（例如 <code>https://你們的網域/v1</code>），API key 用 New API 發的 key；New API 預設允許網頁跨網域呼叫，模型伺服器不用另外設定。也可以直接填本機的 Strata（預設 <code>http://127.0.0.1:8080/v1</code>），這時 Strata 的設定檔要加入 <code id="aiCors">"cors_origins": ["https://1070440eric-sys.github.io"]</code>。沒寫 <code>/v1</code> 會自動補上；本機以外的網址必須是 https，否則瀏覽器會擋下；用 Tailscale 網址時，這台裝置要登入同一個 tailnet。
+              <p class="caption">端點填你們模型服務的網址（OpenAI 相容 API，例如 <code>https://你們的網域/v1</code> 或本機的 <code>http://127.0.0.1:8080/v1</code>），API key 用該服務發的 key；服務要允許這個網站跨網域呼叫（CORS 加入 <code id="aiCors">https://1070440eric-sys.github.io</code>）。沒寫 <code>/v1</code> 會自動補上；本機以外的網址必須是 https，否則瀏覽器會擋下。
               設定只存在這個瀏覽器；第一次連線時，瀏覽器可能會詢問是否允許存取本機或私人網路，請按允許。</p>
             </div>
           </details>
@@ -290,7 +291,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
             鐵路係數（歐盟柴油平均）目前沒有路線用到，只是列出來。</li>
           <li><strong>GWP 版本：</strong>依 ISO 14064-1:2018 採 IPCC 最新的 100 年 GWP，也就是 AR6。台灣環境部的法定盤查申報目前仍採 AR5，正式申報時要依主管機關規定。</li>
           <li><strong>求解器：</strong>在你的瀏覽器裡用 glpk.js（GLPK）即時求解，不連任何伺服器。計算組用 Python（SciPy／HiGHS）求出的碳價 0 與預設碳價兩組結果，和這裡的 GLPK 在同一份資料上比對，訂單分配、成本與排放完全一致；0–4,000 元共 41 個碳價點也逐點一致。</li>
-          <li><strong>AI 解說（選用）：</strong>只連使用者自己設定的模型伺服器（OpenAI 相容 API，本機或 Tailscale 網址），按下「連線」才會連；送出去的只有上面這份試算摘要，AI 被要求只能引用其中的數字。沒有連線時不影響任何計算。</li>
+          <li><strong>AI 解說（選用）：</strong>只連使用者自己設定的模型伺服器（OpenAI 相容 API，例如企業內部或本機的服務），按下「連線」才會連；送出去的只有上面這份試算摘要，AI 被要求只能引用其中的數字。沒有連線時不影響任何計算。</li>
           <li><strong>不能這樣用：</strong>不能當成產品碳足跡、不能拿來做供應商之間的正式比較聲明，也不是政府碳費或企業定價建議。</li>
         </ul>
       </div>
@@ -307,7 +308,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   </main>
 </div>
 
-<script type="module" src="./assets/decision.js?v=20261207a"></script>
+<script type="module" src="./assets/decision.js?v=20261209a"></script>
 <script>
 /* 直接點開本機檔案（file://）時，瀏覽器不會執行模組，試算台就不會啟動；給一句看得懂的提示 */
 setTimeout(function () {
